@@ -1,0 +1,2981 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>후쿠오카 · 벳푸 4박 5일 여행</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <style>
+    :root {
+      --bg-canvas: #FAF8F5;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F3EFE9;
+      --border: #E6E0D6;
+      --border-strong: #D3CBBF;
+      --text-primary: #1F2421;
+      --text-secondary: #5B615D;
+      --text-muted: #8A8F8B;
+      --accent: #D94F3D;
+      --accent-hover: #C13E2D;
+      --accent-soft: #FCECE9;
+      --success: #0F8B6D;
+      --success-soft: #E6F6F1;
+      --shadow-sm: 0 1px 3px rgba(31, 36, 33, 0.06);
+      --shadow-md: 0 6px 18px rgba(31, 36, 33, 0.10);
+      --shadow-lg: 0 14px 36px rgba(31, 36, 33, 0.18);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --sidebar-w: 440px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: 'Noto Sans KR', 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      color: var(--text-primary);
+      background: var(--bg-canvas);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; }
+
+    #app {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    /* Full-Bleed Map Backdrop */
+    .map-pane {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: #E9E4DC;
+      z-index: 1;
+    }
+
+    .map-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Floating Map Action Pills */
+    .map-controls-overlay {
+      position: fixed;
+      top: max(12px, env(safe-area-inset-top));
+      left: 432px;
+      right: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    .map-btn-group {
+      display: flex;
+      gap: 6px;
+      pointer-events: auto;
+      flex-wrap: nowrap;
+    }
+
+    .map-pill-btn {
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.12);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.14s, background 0.15s;
+    }
+    .map-pill-btn:hover { background: #fff; transform: translateY(-1px); }
+    .map-pill-btn:active { transform: scale(0.97); }
+    .map-pill-btn.icon-only {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      justify-content: center;
+      font-size: 15px;
+      pointer-events: auto;
+      flex-shrink: 0;
+    }
+
+    /* Unified Floating Timeline Card (Desktop Left / Mobile Bottom Sheet) */
+    .sidebar {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      width: 405px;
+      background: rgba(250, 248, 245, 0.93);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: 22px;
+      box-shadow: 0 14px 40px rgba(15, 23, 42, 0.16);
+      display: flex;
+      flex-direction: column;
+      overflow: visible;
+      z-index: 30;
+    }
+    .sidebar-surface {
+      height: 100%;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-radius: inherit;
+    }
+
+    /* Mobile Sheet Drag Handle */
+    .mobile-sheet-toggle {
+      display: none;
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 7px 12px 3px;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      touch-action: none;
+      cursor: ns-resize;
+      user-select: none;
+    }
+    .sheet-pill {
+      width: 34px;
+      height: 3px;
+      border-radius: 99px;
+      background: rgba(31, 36, 33, 0.18);
+      display: inline-block;
+      pointer-events: none;
+    }
+
+    /* Sheet Top Row (Day Strip + Compact Prep Button) */
+    .sheet-header-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px 7px;
+      background: rgba(255, 255, 255, 0.72);
+      border-bottom: 1px solid rgba(230, 224, 214, 0.75);
+      flex-shrink: 0;
+    }
+
+    /* Day Strip */
+    .day-strip {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .day-strip::-webkit-scrollbar { display: none; }
+
+    .prep-mini-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #FFFDF9;
+      color: var(--text-primary);
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: 0 1px 3px rgba(20, 24, 22, 0.05);
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .prep-mini-btn:hover { background: var(--bg-subtle); border-color: var(--border-strong); }
+    .prep-mini-btn.active {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: var(--success);
+    }
+    .prep-mini-count {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--success);
+    }
+    .prep-mini-caret {
+      font-size: 9px;
+      color: var(--text-muted);
+      transition: transform 0.18s ease;
+      display: inline-block;
+    }
+    .prep-mini-btn.active .prep-mini-caret {
+      transform: rotate(180deg);
+      color: var(--success);
+    }
+    .prep-drawer {
+      position: absolute;
+      top: 48px;
+      right: 10px;
+      width: min(330px, calc(100% - 20px));
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px 12px;
+      background: rgba(255, 253, 249, 0.96);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(230, 224, 214, 0.95);
+      border-radius: 16px;
+      box-shadow: 0 12px 32px rgba(20, 24, 22, 0.18);
+      max-height: 260px;
+      overflow-y: auto;
+      z-index: 45;
+    }
+    .prep-drawer.open { display: flex; }
+    .prep-drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-primary);
+      padding-bottom: 5px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .day-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: all 0.15s;
+      flex-shrink: 0;
+    }
+    .day-pill:hover { border-color: var(--border-strong); color: var(--text-primary); }
+    .day-pill.active {
+      background: var(--text-primary);
+      border-color: var(--text-primary);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(31, 36, 33, 0.2);
+    }
+    .day-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Timeline Scroll Area */
+    .sidebar-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 10px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Integrated Prep & Tips Collapsible Card */
+    .prep-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+    }
+    .prep-toggle {
+      width: 100%;
+      border: none;
+      background: #FFFDF9;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      text-align: left;
+    }
+    .prep-toggle:hover { background: var(--bg-subtle); }
+    .prep-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--success);
+      background: var(--success-soft);
+      padding: 2px 7px;
+      border-radius: 99px;
+    }
+    .prep-list {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px 12px 11px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-surface);
+    }
+    .prep-box.open .prep-list { display: flex; }
+    .prep-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+    .prep-item input[type="checkbox"] {
+      margin-top: 2px;
+      width: 15px;
+      height: 15px;
+      accent-color: var(--success);
+      flex-shrink: 0;
+    }
+    .prep-item.done span {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    /* Day Section & Vertical Timeline */
+    .day-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .day-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 11px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+    }
+    .day-header-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .day-color-bar {
+      width: 4px;
+      height: 24px;
+      border-radius: 99px;
+      flex-shrink: 0;
+    }
+    .day-header-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .day-header-sub {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .day-chevron {
+      font-size: 12px;
+      color: var(--text-muted);
+      transition: transform 0.15s;
+      flex-shrink: 0;
+    }
+    .day-section.collapsed .day-chevron { transform: rotate(-90deg); }
+    .day-section.collapsed .timeline-list { display: none; }
+
+    /* Vertical Timeline Connector */
+    .timeline-list {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-left: 2px;
+    }
+
+    .item-row {
+      display: flex;
+      gap: 10px;
+      position: relative;
+    }
+
+    .timeline-rail {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 26px;
+      flex-shrink: 0;
+      padding-top: 10px;
+    }
+
+    .order-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.16);
+      z-index: 2;
+      flex-shrink: 0;
+    }
+
+    .timeline-line {
+      width: 2px;
+      flex: 1;
+      background: var(--border);
+      margin-top: 4px;
+      margin-bottom: -14px;
+      border-radius: 2px;
+    }
+    .item-row:last-child .timeline-line { display: none; }
+
+    .item-card {
+      flex: 1;
+      min-width: 0;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+      box-shadow: var(--shadow-sm);
+    }
+    .item-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-md);
+    }
+    .item-card.selected {
+      border-color: var(--accent);
+      background: #FFF9F7;
+      box-shadow: 0 0 0 2px rgba(217, 79, 61, 0.15);
+    }
+    .item-card.done { opacity: 0.65; }
+    .item-card.done .item-title {
+      text-decoration: line-through;
+      color: var(--text-secondary);
+    }
+
+    .item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .item-badges {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .time-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      background: var(--bg-subtle);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cat-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .reserve-pill {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #B91C1C;
+      background: #FEE2E2;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .check-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-canvas);
+      color: var(--text-muted);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .check-btn.checked {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+
+    .item-title {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+      word-break: keep-all;
+    }
+
+    .item-memo {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.48;
+      word-break: keep-all;
+    }
+
+    .reserve-callout {
+      margin-top: 6px;
+      padding: 6px 8px;
+      background: #FEF2F2;
+      border-left: 3px solid #DC2626;
+      border-radius: 6px;
+      font-size: 11.5px;
+      color: #991B1B;
+      line-height: 1.4;
+      font-weight: 600;
+    }
+
+    .item-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip-btn {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #2563EB;
+      background: #EFF6FF;
+      border: none;
+      text-decoration: none;
+      padding: 4px 9px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .chip-btn:hover { background: #DBEAFE; }
+    .chip-btn.nav {
+      color: #0F766E;
+      background: #F0FDFA;
+    }
+    .chip-btn.nav:hover { background: #CCFBF1; }
+
+    /* Compact Google Maps InfoWindow (Remove bloated top X header!) */
+    .gm-style-iw-c {
+      padding: 10px 12px !important;
+      border-radius: 14px !important;
+      box-shadow: var(--shadow-lg) !important;
+    }
+    .gm-style-iw-d {
+      overflow: auto !important;
+      padding: 0 !important;
+    }
+    .gm-style-iw-chr {
+      display: none !important;
+    }
+
+    .leaflet-popup-content-wrapper {
+      border-radius: 14px;
+      box-shadow: var(--shadow-lg);
+      padding: 0;
+    }
+    .leaflet-popup-content {
+      margin: 10px 12px;
+      font-family: 'Noto Sans KR', sans-serif;
+    }
+    .leaflet-popup-close-button {
+      display: none;
+    }
+
+    .popup-wrap {
+      min-width: 215px;
+      max-width: min(265px, calc(100vw - 64px));
+      font-family: 'Noto Sans KR', 'Pretendard', sans-serif;
+    }
+    .popup-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+    .popup-meta {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      flex-wrap: wrap;
+    }
+    .popup-day-pill {
+      color: #fff;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .popup-close-x {
+      border: none;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      font-size: 12px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .popup-close-x:hover {
+      background: var(--border);
+      color: var(--text-primary);
+    }
+    .popup-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+      line-height: 1.35;
+    }
+    .popup-photo-slot {
+      position: relative;
+      width: 100%;
+      height: 120px;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 7px;
+      background: linear-gradient(90deg, #F1ECE4 25%, #FAF7F2 50%, #F1ECE4 75%);
+      background-size: 200% 100%;
+      animation: photoShimmer 1.3s infinite linear;
+    }
+    .popup-photo-slot.loaded {
+      animation: none;
+      background: #EFECE6;
+    }
+    .popup-photo-slot.empty {
+      display: none;
+    }
+    .popup-photo-track {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x;
+      overscroll-behavior-x: contain;
+    }
+    .popup-photo-track::-webkit-scrollbar { display: none; }
+    .popup-photo-track img {
+      flex: 0 0 100%;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      scroll-snap-align: start;
+      user-select: none;
+    }
+    .popup-photo-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(20, 24, 22, 0.56);
+      backdrop-filter: blur(4px);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+      padding: 0;
+      transition: background 0.15s;
+    }
+    .popup-photo-nav:hover { background: rgba(20, 24, 22, 0.8); }
+    .popup-photo-nav.prev { left: 6px; }
+    .popup-photo-nav.next { right: 6px; }
+    .popup-photo-counter {
+      position: absolute;
+      left: 6px;
+      bottom: 6px;
+      background: rgba(20, 24, 22, 0.68);
+      backdrop-filter: blur(6px);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      line-height: 1.25;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .popup-rating-badge {
+      position: absolute;
+      right: 6px;
+      bottom: 6px;
+      background: rgba(20, 24, 22, 0.72);
+      backdrop-filter: blur(6px);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      line-height: 1.25;
+      pointer-events: none;
+      z-index: 2;
+    }
+    @keyframes photoShimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .popup-memo {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      margin-bottom: 8px;
+      white-space: pre-line;
+    }
+    .popup-actions {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 4px;
+      border-top: 1px solid var(--border);
+      padding-top: 6px;
+    }
+    .popup-btn {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      white-space: nowrap;
+      line-height: 1.3;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .popup-btn:hover { background: var(--bg-subtle); }
+
+    /* Custom Leaflet Pin */
+    .custom-pin-wrapper { background: transparent; border: none; }
+    .custom-pin {
+      width: 28px;
+      height: 28px;
+      border-radius: 50% 50% 50% 4px;
+      transform: rotate(-45deg);
+      border: 2.5px solid #fff;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s;
+    }
+    .custom-pin span {
+      transform: rotate(45deg);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+    .custom-pin.selected {
+      transform: rotate(-45deg) scale(1.24);
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.88), 0 5px 12px rgba(0, 0, 0, 0.38);
+    }
+
+    /* Integrated Card Footer (Inside Unified Floating Card) */
+    .app-footer {
+      background: rgba(255, 255, 255, 0.82);
+      border-top: 1px solid rgba(230, 224, 214, 0.85);
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .footer-brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .footer-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #D94F3D 0%, #E87A54 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .footer-text {
+      min-width: 0;
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .footer-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+    .footer-sub {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .footer-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .footer-expand-btn {
+      display: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid rgba(226, 220, 211, 0.95);
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--text-primary);
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      padding: 0;
+      box-shadow: 0 1px 4px rgba(20, 24, 22, 0.08);
+      transition: background 0.15s ease, transform 0.2s ease;
+    }
+    .footer-expand-btn:hover {
+      background: var(--bg-subtle);
+    }
+    .footer-expand-btn svg {
+      width: 16px;
+      height: 16px;
+      transition: transform 0.22s ease;
+      transform: rotate(180deg);
+    }
+    .sidebar.timeline-folded .footer-expand-btn svg {
+      transform: rotate(0deg);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--bg-subtle); }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-icon {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 24, 22, 0.48);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-dialog {
+      width: 100%;
+      max-width: 430px;
+      max-height: 88vh;
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-header {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-title { font-size: 15px; font-weight: 800; margin: 0; }
+    .modal-close {
+      border: none;
+      background: var(--bg-subtle);
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+    .modal-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .modal-footer {
+      padding: 11px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-canvas);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .form-field { display: flex; flex-direction: column; gap: 5px; }
+    .form-field label { font-size: 12px; font-weight: 700; color: var(--text-secondary); }
+    .form-field select, .form-field input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13.5px;
+      background: #fff;
+      color: var(--text-primary);
+    }
+    .mode-grid { display: flex; gap: 6px; }
+    .mode-btn {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: var(--bg-canvas);
+      border-radius: 8px;
+      padding: 7px 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+    .mode-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+    }
+    .info-box {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+    .route-summary-main {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin: 4px 0 6px;
+    }
+    .route-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .route-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+      max-height: 150px;
+      overflow-y: auto;
+    }
+    .route-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      font-size: 11.5px;
+      line-height: 1.4;
+      color: var(--text-primary);
+    }
+    .route-step-ico {
+      flex-shrink: 0;
+      font-size: 12px;
+    }
+    .route-line-chip {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #fff;
+      background: #2563EB;
+      margin-right: 4px;
+    }
+
+    .toast-container {
+      position: fixed;
+      bottom: 58px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2000;
+      pointer-events: none;
+    }
+    .toast {
+      background: #1F2421;
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+    }
+
+    /* Mobile & Narrow Side-Pane Unified Floating Bottom Sheet */
+    @media (max-width: 900px) {
+      .map-controls-overlay {
+        left: 10px;
+        right: 10px;
+        justify-content: space-between;
+      }
+
+      .sidebar {
+        top: auto;
+        left: 10px;
+        right: 10px;
+        bottom: max(10px, env(safe-area-inset-bottom));
+        width: auto !important;
+        height: 25dvh;
+        max-height: calc(100dvh - 76px);
+        min-height: 52px;
+        border-radius: 22px;
+      }
+
+      .mobile-sheet-toggle { display: flex; }
+      .footer-expand-btn { display: inline-flex; }
+
+      .prep-drawer {
+        top: auto;
+        bottom: calc(100% + 8px);
+        right: 0;
+        width: min(350px, 100%);
+      }
+
+      .sidebar.timeline-folded {
+        height: auto !important;
+        border-radius: 18px;
+      }
+      .sidebar.timeline-folded .mobile-sheet-toggle,
+      .sidebar.timeline-folded .sheet-header-row,
+      .sidebar.timeline-folded .prep-drawer,
+      .sidebar.timeline-folded .sidebar-scroll {
+        display: none !important;
+      }
+      .sidebar.timeline-folded .app-footer {
+        border-top: none;
+        padding: 7px 10px 7px 12px;
+        cursor: pointer;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .footer-sub { display: none; }
+      .sidebar-scroll { padding: 10px; gap: 10px; }
+      .item-card { padding: 9px 11px; }
+      .modal-backdrop { padding: 0; align-items: flex-end; }
+      .modal-dialog {
+        max-width: none;
+        max-height: 90dvh;
+        border-radius: 18px 18px 0 0;
+      }
+      .modal-footer { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+      .form-field select, .form-field input { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <script id="trip-data" type="application/json">
+{
+  "tripId": "fukuoka-beppu-2027-01-clean-v2",
+  "title": "후쿠오카 · 벳푸 4박 5일",
+  "subtitle": "1/27(수)~1/31(일) · 성인 5인 가족여행",
+  "googleMapsApiKey": "AIzaSyDz1vYOxbCR2gySabIuSQE9hhpZtenQDqI",
+  "days": [
+    { "id": "day-1", "label": "1일 차", "short": "1/27(수)", "title": "하카타 & 나카스 → 벳푸" },
+    { "id": "day-2", "label": "2일 차", "short": "1/28(목)", "title": "벳푸 온천순례" },
+    { "id": "day-3", "label": "3일 차", "short": "1/29(금)", "title": "벳푸 → 하카타 & 기온" },
+    { "id": "day-4", "label": "4일 차", "short": "1/30(토)", "title": "텐진 & 오호리공원" },
+    { "id": "day-5", "label": "5일 차", "short": "1/31(일)", "title": "나카스 & 귀국" }
+  ],
+  "prepTips": [
+    { "id": "prep-1", "text": "현금 준비: 벳푸 카메노이 버스용 1,000엔권, 요도바시 4층 로피아 마트(현금 전용)" },
+    { "id": "prep-2", "text": "여권 실물 지참: 돈키호테 · 스미요시슈한 등 면세 쇼핑 필수" },
+    { "id": "prep-3", "text": "사케 패킹용 에어캡 · 보냉백 (5인 면세 한도 최대 10병 / 인당 2병·2L 이하)" },
+    { "id": "prep-4", "text": "이동 팁: 성인 5인 기준 택시 이동 시 항상 2대(3명 + 2명) 탑승" }
+  ],
+  "items": [
+    {
+      "id": "item-101", "dayId": "day-1", "timeRange": "09:00 ~ 10:20",
+      "title": "후쿠오카 공항 도착 → 하카타역 짐 보관", "category": "transport",
+      "lat": 33.5844, "lng": 130.4441,
+      "memo": "성인 5인 기준 택시 2대(또는 지하철) 이동, 코인락커·수하물 보관소 이용",
+      "reservation": ""
+    },
+    {
+      "id": "item-102", "dayId": "day-1", "timeRange": "10:20 ~ 11:20",
+      "title": "후르츠가든 신선 & 다이치노 우동", "category": "food",
+      "lat": 33.5897, "lng": 130.4207,
+      "memo": "데이토스 1층에서 열차 간식용 산도 구매, 우동은 점심을 위해 소량만 맛보기",
+      "reservation": ""
+    },
+    {
+      "id": "item-103", "dayId": "day-1", "timeRange": "11:30 ~ 13:20",
+      "title": "초콜릿 샵 본점 & 돈키호테 나카스점", "category": "shopping",
+      "lat": 33.5971, "lng": 130.4080,
+      "memo": "택시 2대(또는 지하철)로 나카스 이동, 온천용 물품 위주 가벼운 쇼핑",
+      "reservation": ""
+    },
+    {
+      "id": "item-104", "dayId": "day-1", "timeRange": "13:30 ~ 14:40",
+      "title": "[점심] 히츠마부시 빈쵸 나카스점", "category": "food",
+      "lat": 33.5956, "lng": 130.4062,
+      "memo": "하카타자 니시긴 빌딩 1층",
+      "reservation": "13:30 (5인) · 공식 온라인 사전 예약 필수"
+    },
+    {
+      "id": "item-105", "dayId": "day-1", "timeRange": "14:40 ~ 15:25",
+      "title": "카부토야 커피 (Kabutoya)", "category": "cafe",
+      "lat": 33.6005, "lng": 130.4050,
+      "memo": "핸드드립 커피로 식후 휴식",
+      "reservation": ""
+    },
+    {
+      "id": "item-106", "dayId": "day-1", "timeRange": "15:25 ~ 16:00",
+      "title": "하카타역 복귀 및 JR 특급 소닉 탑승", "category": "transport",
+      "lat": 33.5897, "lng": 130.4207,
+      "memo": "역에서 캐리어 회수 후 16:00경 벳푸행 열차 탑승",
+      "reservation": ""
+    },
+    {
+      "id": "item-107", "dayId": "day-1", "timeRange": "18:00 ~",
+      "title": "스기노이 호텔 체크인 및 온천", "category": "stay",
+      "lat": 33.2831, "lng": 131.4757,
+      "memo": "벳푸역 서쪽 출구 무료 셔틀버스 이용, 석식 뷔페 및 온천 휴식",
+      "reservation": ""
+    },
+
+    {
+      "id": "item-201", "dayId": "day-2", "timeRange": "10:30 ~ 11:15",
+      "title": "벳푸역 방면 이동", "category": "transport",
+      "lat": 33.2795, "lng": 131.5003,
+      "memo": "스기노이 호텔 무료 셔틀버스(또는 택시 2대) 이용",
+      "reservation": ""
+    },
+    {
+      "id": "item-202", "dayId": "day-2", "timeRange": "11:15 ~ 12:30",
+      "title": "[점심] 토요츠네 본점 & 기타하마 공원", "category": "food",
+      "lat": 33.2798, "lng": 131.5070,
+      "memo": "특선 텐동·토리텐 정식 식사 후 바로 앞 해변 공원에서 가족사진 촬영",
+      "reservation": ""
+    },
+    {
+      "id": "item-203", "dayId": "day-2", "timeRange": "12:45 ~ 15:15",
+      "title": "우미 지고쿠(바다지옥) & 가마도 지옥", "category": "sight",
+      "lat": 33.3168, "lng": 131.4687,
+      "memo": "기타하마 버스센터에서 카메노이 버스(24·20·16번 등, 현금 1,000엔권 준비) 탑승 후 '우미지고쿠마에' 하차",
+      "reservation": ""
+    },
+    {
+      "id": "item-204", "dayId": "day-2", "timeRange": "15:30 ~",
+      "title": "스기노이 호텔 복귀 및 온천 휴식", "category": "stay",
+      "lat": 33.2831, "lng": 131.4757,
+      "memo": "온천 입구에서 택시 2대(약 10~15분) 복귀, 타나유 노천탕 및 아쿠아가든 이용",
+      "reservation": ""
+    },
+
+    {
+      "id": "item-301", "dayId": "day-3", "timeRange": "12:00 ~ 12:30",
+      "title": "하카타역 도착 → 미쓰이 가든 호텔 후쿠오카 기온", "category": "stay",
+      "lat": 33.5866, "lng": 130.4163,
+      "memo": "도보 약 7분 이동, 체크인 수속 및 캐리어 5개 프런트 보관",
+      "reservation": ""
+    },
+    {
+      "id": "item-302", "dayId": "day-3", "timeRange": "12:30 ~ 13:15",
+      "title": "후루후루 하카타 (Full Full)", "category": "cafe",
+      "lat": 33.5899, "lng": 130.4126,
+      "memo": "호텔 길 건너편 위치, 갓 구운 명란바게트 구매 후 가볍게 맛보기",
+      "reservation": ""
+    },
+    {
+      "id": "item-303", "dayId": "day-3", "timeRange": "13:30 ~ 14:40",
+      "title": "[점심] 쇼쿠도 오완 (食堂 おわん)", "category": "food",
+      "lat": 33.5955, "lng": 130.4112,
+      "memo": "1인 도나베 솥밥 일일 정식",
+      "reservation": "13:30 (5인) · 테이블체크 온라인 예약 (비고란: 다시마키 타마고 추가 문의)"
+    },
+    {
+      "id": "item-304", "dayId": "day-3", "timeRange": "14:45 ~ 17:10",
+      "title": "캐널시티 하카타", "category": "shopping",
+      "lat": 33.5898, "lng": 130.4108,
+      "memo": "식사 후 도보 약 7분 이동, 쇼핑 및 정시 분수쇼 관람",
+      "reservation": ""
+    },
+    {
+      "id": "item-305", "dayId": "day-3", "timeRange": "17:30 ~ 19:00",
+      "title": "[저녁] 스시 긴메세이 하카타", "category": "food",
+      "lat": 33.5915, "lng": 130.4171,
+      "memo": "스시 오마카세 · 호텔 닛코 후쿠오카 2층",
+      "reservation": "17:30 첫 타임 (5인) · 온라인 또는 전화 사전 예약 필수"
+    },
+    {
+      "id": "item-306", "dayId": "day-3", "timeRange": "19:10 ~ 20:50",
+      "title": "로피아 마트 & 스미요시슈한 하카타역점", "category": "shopping",
+      "lat": 33.5882, "lng": 130.4217,
+      "memo": "요도바시 4층 로피아(20:00 마감, 현금 전용) → 역 1층 주판점(21:00 마감, 여권 지참)",
+      "reservation": ""
+    },
+    {
+      "id": "item-307", "dayId": "day-3", "timeRange": "21:00 ~ 21:50",
+      "title": "기온 호텔 복귀 및 휴식", "category": "stay",
+      "lat": 33.5866, "lng": 130.4163,
+      "memo": "객실에 구매한 사케·쇼핑 짐 보관 후 재정비",
+      "reservation": ""
+    },
+    {
+      "id": "item-308", "dayId": "day-3", "timeRange": "22:00 ~",
+      "title": "[야식] 야키토리 하레루야", "category": "food",
+      "lat": 33.5847, "lng": 130.4150,
+      "memo": "24:00 마감",
+      "reservation": "22:00 (5인) · 전화 예약 +81 92-272-1708 (16:00~17:15 통화 권장)"
+    },
+
+    {
+      "id": "item-401", "dayId": "day-4", "timeRange": "10:30 ~ 11:00",
+      "title": "기온 호텔 출발 → 텐진 이마이즈미 이동", "category": "transport",
+      "lat": 33.5866, "lng": 130.4163,
+      "memo": "택시 2대(약 10분) 또는 지하철(1일 승차권 640엔 활용) 이용",
+      "reservation": ""
+    },
+    {
+      "id": "item-402", "dayId": "day-4", "timeRange": "11:00 ~ 12:15",
+      "title": "[점심] 히키니쿠토코메 (이마이즈미)", "category": "food",
+      "lat": 33.5878, "lng": 130.3996,
+      "memo": "숯불 함바그",
+      "reservation": "11:00 또는 11:30 (5인) · 공식 온라인 티켓 예약 (방문 전월 1일 오픈)"
+    },
+    {
+      "id": "item-403", "dayId": "day-4", "timeRange": "12:20 ~ 13:30",
+      "title": "오니기리 고리짱 & 토모조에 본점", "category": "shopping",
+      "lat": 33.5870, "lng": 130.4073,
+      "memo": "간식용 오니기리 포장 후 하루요시 방면 주판점에서 사케 구매",
+      "reservation": ""
+    },
+    {
+      "id": "item-404", "dayId": "day-4", "timeRange": "13:30 ~ 14:15",
+      "title": "호텔 사케 보관 → 오호리 공원 이동", "category": "transport",
+      "lat": 33.5866, "lng": 130.4163,
+      "memo": "택시 2대로 기온 호텔에 사케 보관 후 기온역에서 지하철 공항선(4정거장) 탑승",
+      "reservation": ""
+    },
+    {
+      "id": "item-405", "dayId": "day-4", "timeRange": "14:15 ~ 16:00",
+      "title": "오호리 공원 산책 및 티타임", "category": "sight",
+      "lat": 33.5861, "lng": 130.3764,
+      "memo": "호수 산책 및 공원 내 카페에서 커피·오니기리 휴식",
+      "reservation": ""
+    },
+    {
+      "id": "item-406", "dayId": "day-4", "timeRange": "16:00 ~ 17:45",
+      "title": "텐진 지하상가 · 링고 애플파이 · 빵 스톡", "category": "shopping",
+      "lat": 33.5916, "lng": 130.4041,
+      "memo": "지하철로 텐진역 이동 후 쇼핑 및 베이커리(빵 스톡 19:00 마감) 방문",
+      "reservation": ""
+    },
+    {
+      "id": "item-407", "dayId": "day-4", "timeRange": "18:00 ~ 20:00",
+      "title": "[저녁] 토노가와 후쿠오카 텐진점", "category": "food",
+      "lat": 33.5929, "lng": 130.3968,
+      "memo": "철판 오코노미야키 · 야키소바",
+      "reservation": "18:00 (5인) · 전화 예약 +81 92-715-6554 (16:30~17:45 통화 권장)"
+    },
+    {
+      "id": "item-408", "dayId": "day-4", "timeRange": "20:30 ~",
+      "title": "나카스 강변 산책 및 호텔 복귀", "category": "sight",
+      "lat": 33.5904, "lng": 130.4071,
+      "memo": "나카스 강변 야경 산책 후 기온 호텔 대욕장에서 피로 회복",
+      "reservation": ""
+    },
+
+    {
+      "id": "item-501", "dayId": "day-5", "timeRange": "08:45 ~ 10:00",
+      "title": "[아침] 이치란 본사 총본점", "category": "food",
+      "lat": 33.5932, "lng": 130.4046,
+      "memo": "기온 호텔에서 도보 약 8~10분, 대기가 짧은 아침 시간대 라멘 식사",
+      "reservation": ""
+    },
+    {
+      "id": "item-502", "dayId": "day-5", "timeRange": "10:00 ~ 11:15",
+      "title": "사케 위탁수하물 패킹 및 체크아웃", "category": "stay",
+      "lat": 33.5866, "lng": 130.4163,
+      "memo": "사케 병 에어캡·옷가지로 감싸 캐리어 중앙 배치 (5인 면세 한도 최대 10병 / 인당 2병·2L 이하)",
+      "reservation": ""
+    },
+    {
+      "id": "item-503", "dayId": "day-5", "timeRange": "11:20 ~ 13:00",
+      "title": "후쿠오카 공항 이동 및 귀국", "category": "transport",
+      "lat": 33.5844, "lng": 130.4441,
+      "memo": "호텔 앞에서 택시 2대로 국제선 터미널 직행(약 15~20분 소요), 13:00 항공편 출발",
+      "reservation": ""
+    }
+  ]
+}
+  </script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const DAY_COLORS = ['#D94F3D', '#2563EB', '#0F8B6D', '#D97706', '#7C3AED'];
+      const CATEGORIES = {
+        sight:     { label: '관광', icon: '⛩️', bg: '#EEF2FF', fg: '#3730A3' },
+        food:      { label: '맛집', icon: '🍜', bg: '#FEF2F2', fg: '#B91C1C' },
+        cafe:      { label: '카페', icon: '☕', bg: '#FFF7ED', fg: '#9A3412' },
+        shopping:  { label: '쇼핑', icon: '🛍️', bg: '#FDF2F8', fg: '#9D174D' },
+        stay:      { label: '숙소', icon: '🏨', bg: '#ECFDF5', fg: '#065F46' },
+        transport: { label: '교통', icon: '🚇', bg: '#F0F9FF', fg: '#0369A1' },
+        etc:       { label: '기타', icon: '📌', bg: '#F3F4F6', fg: '#374151' }
+      };
+
+      const CHECK_STORAGE_KEY = 'fukuoka_beppu_2027_checks_v2';
+      const ENGINE_STORAGE_KEY = 'fukuoka_beppu_2027_engine_v2';
+      const SETTINGS_STORAGE_KEY = 'fukuoka_beppu_2027_settings_v1';
+
+      let trip = null;
+      let checkedSet = new Set();
+      let ui = {
+        activeDayId: 'day-1', // Open directly on Day 1 so map is zoomed in cleanly!
+        selectedItemId: null,
+        prepOpen: false,
+        timelineFolded: false,
+        collapsedDayIds: new Set(),
+        mapEngine: 'google', // 'google' | 'free'
+        dirMode: 'transit',
+        defaultSheetSize: 'quarter', // 'quarter' | 'folded' | 'half'
+        customApiKey: ''
+      };
+
+      // Map instances
+      let gMap = null;
+      let gInfoWindow = null;
+      let gMarkers = [];
+      let gPolylines = [];
+      let gDirectLine = null;
+      let gMarkerById = new Map();
+      let placePhotoCache = new Map();
+      let googleReady = false;
+      let googleFailed = false;
+
+      let lMap = null;
+      let lMarkersLayer = null;
+      let lRoutesLayer = null;
+      let lDirectLine = null;
+      let lMarkerById = new Map();
+
+      function escapeHtml(s) {
+        return String(s || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getDayColor(dayId) {
+        const idx = trip.days.findIndex(d => d.id === dayId);
+        return DAY_COLORS[(idx >= 0 ? idx : 0) % DAY_COLORS.length];
+      }
+
+      function getDayItems(dayId) {
+        return trip.items.filter(it => it.dayId === dayId);
+      }
+
+      function getVisibleDays() {
+        if (ui.activeDayId === 'all') return trip.days;
+        const d = trip.days.find(x => x.id === ui.activeDayId);
+        return d ? [d] : [trip.days[0]];
+      }
+
+      function loadChecks() {
+        try {
+          const raw = localStorage.getItem(CHECK_STORAGE_KEY);
+          if (raw) checkedSet = new Set(JSON.parse(raw));
+          const eng = localStorage.getItem(ENGINE_STORAGE_KEY);
+          if (eng === 'free' || eng === 'google') ui.mapEngine = eng;
+          const sRaw = localStorage.getItem(SETTINGS_STORAGE_KEY);
+          if (sRaw) {
+            const s = JSON.parse(sRaw);
+            if (s.mapEngine === 'google' || s.mapEngine === 'free') ui.mapEngine = s.mapEngine;
+            if (s.dirMode === 'transit' || s.dirMode === 'driving' || s.dirMode === 'walking') ui.dirMode = s.dirMode;
+            if (s.defaultSheetSize === 'quarter' || s.defaultSheetSize === 'folded' || s.defaultSheetSize === 'half') ui.defaultSheetSize = s.defaultSheetSize;
+            if (typeof s.customApiKey === 'string') ui.customApiKey = s.customApiKey.trim();
+          }
+        } catch (e) {}
+      }
+
+      function saveSettings() {
+        try {
+          localStorage.setItem(ENGINE_STORAGE_KEY, ui.mapEngine);
+          localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({
+            mapEngine: ui.mapEngine,
+            dirMode: ui.dirMode,
+            defaultSheetSize: ui.defaultSheetSize,
+            customApiKey: ui.customApiKey
+          }));
+        } catch (e) {}
+      }
+
+      function saveChecks() {
+        try {
+          localStorage.setItem(CHECK_STORAGE_KEY, JSON.stringify(Array.from(checkedSet)));
+        } catch (e) {}
+      }
+
+      function showToast(msg) {
+        const c = document.getElementById('toast-container');
+        if (!c) return;
+        c.innerHTML = `<div class="toast">${escapeHtml(msg)}</div>`;
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => { c.innerHTML = ''; }, 2200);
+      }
+
+      function isGoogleActive() {
+        return ui.mapEngine === 'google' && googleReady && !googleFailed && Boolean(gMap);
+      }
+
+      // =========================================================
+      // Shell
+      // =========================================================
+      function mountShell() {
+        document.getElementById('app').innerHTML = `
+          <section class="map-pane" id="map-pane">
+            <div id="google-map" class="map-canvas"></div>
+            <div id="leaflet-map" class="map-canvas" style="display:none"></div>
+          </section>
+
+          <div class="map-controls-overlay">
+            <div class="map-btn-group">
+              <button type="button" class="map-pill-btn" id="btn-fit-bounds">🗺️ 전체</button>
+              <button type="button" class="map-pill-btn" id="btn-my-location">📍 내 위치</button>
+              <button type="button" class="map-pill-btn" id="btn-open-directions">🧭 길찾기</button>
+              <button type="button" class="map-pill-btn" id="btn-clear-route" style="display:none;border-color:var(--accent);color:var(--accent)">✕ 경로</button>
+            </div>
+            <button type="button" class="map-pill-btn icon-only" id="btn-map-engine" title="설정">⚙️</button>
+          </div>
+
+          <aside class="sidebar" id="sidebar">
+            <div class="prep-drawer" id="prep-drawer"></div>
+            <div class="sidebar-surface">
+              <button type="button" class="mobile-sheet-toggle" id="btn-toggle-timeline" aria-label="타임라인 크기 조절">
+                <span class="sheet-pill"></span>
+              </button>
+              <div class="sheet-header-row">
+                <div class="day-strip" id="day-strip"></div>
+                <button type="button" class="prep-mini-btn" id="btn-open-prep" title="공통 준비물 · 5인 택시 팁">
+                  <span>🎒</span>
+                  <span class="prep-mini-count" id="prep-mini-count">0/4</span>
+                  <span class="prep-mini-caret">▴</span>
+                </button>
+              </div>
+              <div class="sidebar-scroll" id="sidebar-content"></div>
+              <footer class="app-footer" id="app-footer">
+                <div class="footer-brand">
+                  <div class="footer-icon">⛩️</div>
+                  <div class="footer-text">
+                    <span class="footer-title">${escapeHtml(trip.title)}</span>
+                    <span class="footer-sub">${escapeHtml(trip.subtitle)}</span>
+                  </div>
+                </div>
+                <button type="button" class="footer-expand-btn" id="btn-footer-expand" aria-label="일정 접기" title="일정 접기">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="6 15 12 9 18 15"></polyline>
+                  </svg>
+                </button>
+              </footer>
+            </div>
+          </aside>
+
+          <!-- Settings Modal -->
+          <div class="modal-backdrop" id="settings-modal">
+            <div class="modal-dialog" role="dialog" aria-modal="true">
+              <div class="modal-header">
+                <h2 class="modal-title">⚙️ 설정</h2>
+                <button type="button" class="modal-close" id="btn-close-settings">✕</button>
+              </div>
+              <div class="modal-body">
+                <div class="form-field">
+                  <label>지도 종류</label>
+                  <div class="mode-grid" id="set-engine-grid">
+                    <button type="button" class="mode-btn" data-engine="google">🗺️ 구글 지도</button>
+                    <button type="button" class="mode-btn" data-engine="free">🌍 무료 지도 (Esri)</button>
+                  </div>
+                </div>
+                <div class="form-field">
+                  <label>기본 이동 수단 (길찾기)</label>
+                  <div class="mode-grid" id="set-mode-grid">
+                    <button type="button" class="mode-btn" data-mode="transit">🚇 대중교통</button>
+                    <button type="button" class="mode-btn" data-mode="driving">🚕 택시·차량</button>
+                    <button type="button" class="mode-btn" data-mode="walking">🚶 도보</button>
+                  </div>
+                </div>
+                <div class="form-field">
+                  <label>시작 시 일정 카드 크기</label>
+                  <div class="mode-grid" id="set-sheet-grid">
+                    <button type="button" class="mode-btn" data-sheet="quarter">1/4 (기본)</button>
+                    <button type="button" class="mode-btn" data-sheet="folded">접힘</button>
+                    <button type="button" class="mode-btn" data-sheet="half">절반</button>
+                  </div>
+                </div>
+                <div class="form-field">
+                  <label for="set-api-key">구글 지도 API 키 (선택)</label>
+                  <input type="text" id="set-api-key" placeholder="비워두면 기본 내장 키 사용" autocomplete="off" />
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn" id="btn-reset-checks" style="color:#B91C1C;border-color:#FECACA">체크 초기화</button>
+                <button type="button" class="btn btn-primary" id="btn-save-settings">저장</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Directions Modal -->
+          <div class="modal-backdrop" id="directions-modal">
+            <div class="modal-dialog" role="dialog" aria-modal="true">
+              <div class="modal-header">
+                <h2 class="modal-title">🧭 길찾기</h2>
+                <button type="button" class="modal-close" id="btn-close-dir">✕</button>
+              </div>
+              <div class="modal-body">
+                <div class="form-field">
+                  <label for="dir-origin">출발지</label>
+                  <select id="dir-origin"></select>
+                </div>
+                <div style="display:flex;justify-content:center;margin:-4px 0">
+                  <button type="button" class="btn" id="btn-swap-dir">⇅ 출발 · 도착 바꾸기</button>
+                </div>
+                <div class="form-field">
+                  <label for="dir-dest">도착지</label>
+                  <select id="dir-dest"></select>
+                </div>
+                <div class="form-field">
+                  <label>이동 수단</label>
+                  <div class="mode-grid" id="dir-mode-grid">
+                    <button type="button" class="mode-btn active" data-mode="transit">🚇 대중교통</button>
+                    <button type="button" class="mode-btn" data-mode="driving">🚕 택시·차량</button>
+                    <button type="button" class="mode-btn" data-mode="walking">🚶 도보</button>
+                  </div>
+                </div>
+                <div class="info-box" id="dir-info-box"></div>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn" id="btn-draw-route">🗺️ 지도에 표시</button>
+                <a class="btn btn-primary" id="btn-gmaps-dir" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none">구글맵 길찾기 ↗</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="toast-container" id="toast-container"></div>
+        `;
+      }
+
+      // =========================================================
+      // Maps (Google Maps Primary + Esri Leaflet Fallback)
+      // =========================================================
+      function syncMapVisibility() {
+        const gActive = isGoogleActive();
+        document.getElementById('google-map').style.display = gActive ? 'block' : 'none';
+        document.getElementById('leaflet-map').style.display = gActive ? 'none' : 'block';
+        invalidateMapSize();
+      }
+
+      function invalidateMapSize() {
+        if (isGoogleActive() && window.google?.maps?.event) {
+          setTimeout(() => google.maps.event.trigger(gMap, 'resize'), 80);
+        } else if (lMap) {
+          setTimeout(() => lMap.invalidateSize(), 80);
+        }
+      }
+
+      function initMaps() {
+        const apiKey = ui.customApiKey || trip.googleMapsApiKey;
+        if (apiKey && ui.mapEngine === 'google') {
+          loadGoogleMaps(apiKey);
+        }
+        loadLeafletFallback();
+      }
+
+      function loadGoogleMaps(apiKey) {
+        window.gm_authFailure = function () {
+          googleFailed = true;
+          googleReady = false;
+          syncMapVisibility();
+          renderMap(true);
+          showToast('구글 지도 키 인증 실패로 무료 지도로 표시합니다.');
+        };
+
+        const s = document.createElement('script');
+        s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&libraries=places&language=ko&region=JP&v=weekly`;
+        s.async = true;
+        s.defer = true;
+        s.onload = () => {
+          if (googleFailed || !window.google?.maps) return;
+          document.getElementById('google-map').style.display = 'block';
+          document.getElementById('leaflet-map').style.display = 'none';
+          gMap = new google.maps.Map(document.getElementById('google-map'), {
+            center: { lat: 33.5902, lng: 130.408 },
+            zoom: 13,
+            disableDefaultUI: true,
+            gestureHandling: 'greedy'
+          });
+          // headerDisabled removes Google Maps' oversized top X bar
+          gInfoWindow = new google.maps.InfoWindow({ headerDisabled: true });
+          googleReady = true;
+          syncMapVisibility();
+          renderMap(true);
+        };
+        s.onerror = () => {
+          googleFailed = true;
+          syncMapVisibility();
+        };
+        document.head.appendChild(s);
+      }
+
+      function loadLeafletFallback() {
+        const urls = [
+          'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js',
+          'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'
+        ];
+        let i = 0;
+        function next() {
+          if (typeof window.L !== 'undefined') { initLeaflet(); return; }
+          if (i >= urls.length) return;
+          const s = document.createElement('script');
+          s.src = urls[i++];
+          s.async = true;
+          s.onload = () => { if (typeof window.L !== 'undefined') initLeaflet(); };
+          s.onerror = next;
+          document.head.appendChild(s);
+        }
+        next();
+      }
+
+      function initLeaflet() {
+        if (lMap || typeof window.L === 'undefined') return;
+        lMap = L.map('leaflet-map', { center: [33.5902, 130.408], zoom: 13, zoomControl: false });
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+          maxZoom: 19,
+          attribution: 'Tiles &copy; Esri'
+        }).addTo(lMap);
+        lRoutesLayer = L.layerGroup().addTo(lMap);
+        lMarkersLayer = L.layerGroup().addTo(lMap);
+        syncMapVisibility();
+        renderLeafletMap(true);
+      }
+
+      function createGooglePinIcon(color, num, selected) {
+        const w = selected ? 38 : 30;
+        const h = selected ? 47 : 37;
+        const halo = selected
+          ? `<circle cx="21" cy="19" r="17.5" fill="none" stroke="${color}" stroke-opacity="0.38" stroke-width="3"/>`
+          : '';
+        const svg = `
+          <svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 42 52">
+            ${halo}
+            <path d="M21 5C13.27 5 7 11.27 7 19c0 10.5 14 27 14 27s14-16.5 14-27c0-7.73-6.27-14-14-14z"
+              fill="${color}" stroke="#FFFFFF" stroke-width="2.6"/>
+            <text x="21" y="23.5" text-anchor="middle" fill="#FFFFFF"
+              font-family="Arial, 'Noto Sans KR', sans-serif" font-size="13" font-weight="800">${num}</text>
+          </svg>`;
+        return {
+          url: 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg.trim()),
+          scaledSize: new google.maps.Size(w, h),
+          anchor: new google.maps.Point(w / 2, h - 3)
+        };
+      }
+
+      function buildPlaceQuery(item) {
+        let q = String(item.title || '')
+          .replace(/^\[[^\]]+\]\s*/, '')
+          .split(/\s*(?:→|&|·)\s*/)[0]
+          .replace(/\([^)]*\)/g, '')
+          .replace(/(?:도착|출발|복귀|체크인|체크아웃|산책|휴식|방면 이동|이동|패킹|티타임).*$/g, '')
+          .trim();
+        if (q.length < 2) q = String(item.title || '').replace(/^\[[^\]]+\]\s*/, '').trim();
+        return q;
+      }
+
+      function getPlaceMapsUrl(item, placeData) {
+        const d = placeData !== undefined ? placeData : placePhotoCache.get(item.id);
+        if (d && d.googleMapsURI) return d.googleMapsURI;
+        if (d && d.placeId) {
+          const name = d.displayName || buildPlaceQuery(item);
+          return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name)}&query_place_id=${encodeURIComponent(d.placeId)}`;
+        }
+        const city = item.lng > 131 ? '벳푸' : '후쿠오카';
+        return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(buildPlaceQuery(item) + ' ' + city)}`;
+      }
+
+      function getPlaceDirUrl(item, placeData) {
+        const d = placeData !== undefined ? placeData : placePhotoCache.get(item.id);
+        const mode = ui.dirMode || 'transit';
+        if (d && d.placeId) {
+          const name = d.displayName || buildPlaceQuery(item);
+          return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(name)}&destination_place_id=${encodeURIComponent(d.placeId)}&travelmode=${mode}`;
+        }
+        const city = item.lng > 131 ? '벳푸' : '후쿠오카';
+        return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(buildPlaceQuery(item) + ' ' + city)}&travelmode=${mode}`;
+      }
+
+      async function fetchPlacePhoto(item) {
+        if (placePhotoCache.has(item.id)) return placePhotoCache.get(item.id);
+        if (!window.google?.maps?.places?.Place?.searchByText) return null;
+        try {
+          const textQuery = buildPlaceQuery(item);
+          const { places } = await google.maps.places.Place.searchByText({
+            textQuery,
+            fields: ['id', 'displayName', 'photos', 'rating', 'googleMapsURI'],
+            locationBias: { center: { lat: item.lat, lng: item.lng }, radius: 600 },
+            maxResultCount: 1,
+            language: 'ko'
+          });
+          const place = places && places[0];
+          if (place) {
+            const urls = (place.photos && place.photos.length > 0)
+              ? place.photos.slice(0, 10).map(p => p.getURI({ maxWidth: 480 }))
+              : [];
+            const result = {
+              urls,
+              rating: typeof place.rating === 'number' ? place.rating : null,
+              placeId: place.id || null,
+              displayName: place.displayName || null,
+              googleMapsURI: place.googleMapsURI || null
+            };
+            placePhotoCache.set(item.id, result);
+            return result;
+          }
+        } catch (err) {
+          // Silently fall back to name-based Google Maps URL if Places API is unavailable
+        }
+        placePhotoCache.set(item.id, null);
+        return null;
+      }
+
+      function buildPopupEl(item, day, color, orderNum, prevItem) {
+        const cat = CATEGORIES[item.category] || CATEGORIES.etc;
+        const gmapsUrl = getPlaceMapsUrl(item);
+        const gpsDirUrl = getPlaceDirUrl(item);
+
+        const div = document.createElement('div');
+        div.className = 'popup-wrap';
+        div.innerHTML = `
+          <div class="popup-top-row">
+            <div class="popup-meta">
+              <span class="popup-day-pill" style="background:${color}">${escapeHtml(day.label)} · #${orderNum}</span>
+              <span>${escapeHtml(item.timeRange.split('~')[0].trim())}</span>
+              <span>${cat.icon} ${cat.label}</span>
+            </div>
+            <button type="button" class="popup-close-x" data-close title="닫기">✕</button>
+          </div>
+          <div class="popup-photo-slot" data-photo-slot></div>
+          <div class="popup-title">${escapeHtml(item.title)}</div>
+          ${item.reservation ? `<div class="reserve-callout" style="margin:0 0 6px">예약 필수 · ${escapeHtml(item.reservation)}</div>` : ''}
+          <div class="popup-memo">${escapeHtml(item.memo)}</div>
+          <div class="popup-actions">
+            <a class="popup-btn" data-gmaps-link href="${gmapsUrl}" target="_blank" rel="noopener noreferrer">🗺️ 구글맵</a>
+            <a class="popup-btn" data-dir-link href="${gpsDirUrl}" target="_blank" rel="noopener noreferrer">📍 내 위치 길찾기</a>
+            <button type="button" class="popup-btn" data-dir>🧭 구간 길찾기</button>
+          </div>
+        `;
+        const photoSlot = div.querySelector('[data-photo-slot]');
+        const gmapsLink = div.querySelector('[data-gmaps-link]');
+        const dirLink = div.querySelector('[data-dir-link]');
+        const applyPhoto = (data) => {
+          if (data) {
+            const exactMapsUrl = getPlaceMapsUrl(item, data);
+            const exactDirUrl = getPlaceDirUrl(item, data);
+            if (gmapsLink) gmapsLink.href = exactMapsUrl;
+            if (dirLink) dirLink.href = exactDirUrl;
+            const cardLink = document.querySelector(`[data-card-gmaps="${CSS.escape(item.id)}"]`);
+            if (cardLink) cardLink.href = exactMapsUrl;
+          }
+          if (!photoSlot) return;
+          const urls = data && Array.isArray(data.urls) ? data.urls : [];
+          if (!urls.length) {
+            photoSlot.classList.add('empty');
+            return;
+          }
+          photoSlot.classList.add('loaded');
+          const track = document.createElement('div');
+          track.className = 'popup-photo-track';
+          urls.forEach((u, i) => {
+            const img = document.createElement('img');
+            img.src = u;
+            img.alt = `${item.title} (${i + 1})`;
+            img.loading = i === 0 ? 'eager' : 'lazy';
+            img.draggable = false;
+            track.appendChild(img);
+          });
+          photoSlot.appendChild(track);
+
+          if (urls.length > 1) {
+            let curIdx = 0;
+            const counter = document.createElement('span');
+            counter.className = 'popup-photo-counter';
+            counter.textContent = `1 / ${urls.length}`;
+            photoSlot.appendChild(counter);
+
+            const goTo = (idx) => {
+              curIdx = (idx + urls.length) % urls.length;
+              track.scrollTo({ left: curIdx * track.clientWidth, behavior: 'smooth' });
+              counter.textContent = `${curIdx + 1} / ${urls.length}`;
+            };
+
+            const prevBtn = document.createElement('button');
+            prevBtn.type = 'button';
+            prevBtn.className = 'popup-photo-nav prev';
+            prevBtn.setAttribute('aria-label', '이전 사진');
+            prevBtn.textContent = '‹';
+            prevBtn.addEventListener('click', (e) => { e.stopPropagation(); goTo(curIdx - 1); });
+
+            const nextBtn = document.createElement('button');
+            nextBtn.type = 'button';
+            nextBtn.className = 'popup-photo-nav next';
+            nextBtn.setAttribute('aria-label', '다음 사진');
+            nextBtn.textContent = '›';
+            nextBtn.addEventListener('click', (e) => { e.stopPropagation(); goTo(curIdx + 1); });
+
+            track.addEventListener('scroll', () => {
+              if (!track.clientWidth) return;
+              const idx = Math.round(track.scrollLeft / track.clientWidth);
+              if (idx !== curIdx && idx >= 0 && idx < urls.length) {
+                curIdx = idx;
+                counter.textContent = `${curIdx + 1} / ${urls.length}`;
+              }
+            }, { passive: true });
+
+            // Prevent Google Maps from stealing horizontal touch/pointer swipes on the photo carousel
+            ['touchstart', 'touchmove', 'touchend', 'pointerdown', 'pointermove', 'mousedown'].forEach(evt => {
+              photoSlot.addEventListener(evt, (e) => e.stopPropagation(), { passive: true });
+            });
+
+            let dragStartX = 0, dragStartY = 0, isDragging = false;
+            track.addEventListener('pointerdown', (e) => {
+              if (e.button && e.button !== 0) return;
+              isDragging = true;
+              dragStartX = e.clientX;
+              dragStartY = e.clientY;
+            });
+            track.addEventListener('pointerup', (e) => {
+              if (!isDragging) return;
+              isDragging = false;
+              const dx = dragStartX - e.clientX;
+              const dy = Math.abs(dragStartY - e.clientY);
+              if (Math.abs(dx) > 30 && Math.abs(dx) > dy) {
+                goTo(dx > 0 ? curIdx + 1 : curIdx - 1);
+              }
+            });
+            track.addEventListener('pointercancel', () => { isDragging = false; });
+
+            photoSlot.appendChild(prevBtn);
+            photoSlot.appendChild(nextBtn);
+          }
+
+          if (data.rating) {
+            const rb = document.createElement('span');
+            rb.className = 'popup-rating-badge';
+            rb.textContent = `★ ${data.rating.toFixed(1)}`;
+            photoSlot.appendChild(rb);
+          }
+        };
+
+        if (placePhotoCache.has(item.id)) {
+          applyPhoto(placePhotoCache.get(item.id));
+        } else if (isGoogleActive() && window.google?.maps?.places?.Place?.searchByText) {
+          fetchPlacePhoto(item).then(applyPhoto);
+        } else {
+          photoSlot.classList.add('empty');
+        }
+
+        div.querySelector('[data-close]').addEventListener('click', () => {
+          if (gInfoWindow) gInfoWindow.close();
+          if (lMap) lMap.closePopup();
+        });
+        div.querySelector('[data-dir]').addEventListener('click', () => {
+          if (gInfoWindow) gInfoWindow.close();
+          if (lMap) lMap.closePopup();
+          openDirectionsModal(item.id);
+        });
+        return div;
+      }
+
+      function renderMap(fitAfter) {
+        if (isGoogleActive()) renderGoogleMap(fitAfter);
+        if (lMap) renderLeafletMap(fitAfter);
+      }
+
+      function renderGoogleMap(fitAfter) {
+        if (!gMap) return;
+        gMarkers.forEach(m => m.setMap(null));
+        gPolylines.forEach(p => p.setMap(null));
+        gMarkers = [];
+        gPolylines = [];
+        gMarkerById.clear();
+
+        const bounds = new google.maps.LatLngBounds();
+        const coordSeen = new Map();
+        let countTotal = 0;
+
+        for (const day of getVisibleDays()) {
+          const color = getDayColor(day.id);
+          const items = getDayItems(day.id);
+
+          if (items.length >= 2) {
+            gPolylines.push(new google.maps.Polyline({
+              path: items.map(it => ({ lat: it.lat, lng: it.lng })),
+              strokeColor: color,
+              strokeOpacity: 0,
+              icons: [{
+                icon: { path: 'M 0,-1 0,1', strokeOpacity: 0.72, scale: 3.3 },
+                offset: '0',
+                repeat: '14px'
+              }],
+              map: gMap
+            }));
+          }
+
+          items.forEach((item, idx) => {
+            const key = item.lat.toFixed(4) + ',' + item.lng.toFixed(4);
+            const seen = coordSeen.get(key) || 0;
+            coordSeen.set(key, seen + 1);
+            let lat = item.lat, lng = item.lng;
+            if (seen > 0) {
+              const ang = seen * 2.2;
+              const r = 0.00022 * (1 + Math.floor(seen / 4) * 0.6);
+              lat += Math.sin(ang) * r;
+              lng += Math.cos(ang) * r;
+            }
+
+            bounds.extend({ lat: item.lat, lng: item.lng });
+            countTotal += 1;
+
+            const orderNum = idx + 1;
+            const selected = ui.selectedItemId === item.id;
+            const marker = new google.maps.Marker({
+              position: { lat, lng },
+              map: gMap,
+              icon: createGooglePinIcon(color, orderNum, selected),
+              zIndex: selected ? 1000 : orderNum,
+              title: item.title
+            });
+            marker._meta = { color, orderNum };
+
+            const prevItem = idx > 0 ? items[idx - 1] : null;
+            marker.addListener('click', () => {
+              selectItem(item.id, { panMap: false, scrollList: true });
+              gInfoWindow.setContent(buildPopupEl(item, day, color, orderNum, prevItem));
+              gInfoWindow.open({ anchor: marker, map: gMap });
+            });
+
+            gMarkers.push(marker);
+            gMarkerById.set(item.id, marker);
+          });
+        }
+
+        if (fitAfter && countTotal > 0) {
+          gMap.fitBounds(bounds, 50);
+          google.maps.event.addListenerOnce(gMap, 'idle', () => {
+            if (gMap.getZoom() > 15) gMap.setZoom(15);
+          });
+        }
+      }
+
+      function renderLeafletMap(fitAfter) {
+        if (!lMap || !lMarkersLayer || !lRoutesLayer) return;
+        lMarkersLayer.clearLayers();
+        lRoutesLayer.clearLayers();
+        lMarkerById.clear();
+
+        const coords = [];
+        const coordSeen = new Map();
+
+        for (const day of getVisibleDays()) {
+          const color = getDayColor(day.id);
+          const items = getDayItems(day.id);
+
+          if (items.length >= 2) {
+            L.polyline(items.map(it => [it.lat, it.lng]), {
+              color, weight: 3.5, opacity: 0.65, dashArray: '6, 8'
+            }).addTo(lRoutesLayer);
+          }
+
+          items.forEach((item, idx) => {
+            const key = item.lat.toFixed(4) + ',' + item.lng.toFixed(4);
+            const seen = coordSeen.get(key) || 0;
+            coordSeen.set(key, seen + 1);
+            let lat = item.lat, lng = item.lng;
+            if (seen > 0) {
+              const ang = seen * 2.2;
+              const r = 0.00022 * (1 + Math.floor(seen / 4) * 0.6);
+              lat += Math.sin(ang) * r;
+              lng += Math.cos(ang) * r;
+            }
+            coords.push([item.lat, item.lng]);
+            const orderNum = idx + 1;
+            const selected = ui.selectedItemId === item.id;
+
+            const icon = L.divIcon({
+              className: 'custom-pin-wrapper',
+              html: `<div class="custom-pin ${selected ? 'selected' : ''}" style="background:${color}"><span>${orderNum}</span></div>`,
+              iconSize: [28, 28],
+              iconAnchor: [14, 28],
+              popupAnchor: [0, -26]
+            });
+
+            const marker = L.marker([lat, lng], { icon, zIndexOffset: selected ? 1000 : orderNum });
+            const prevItem = idx > 0 ? items[idx - 1] : null;
+            marker.bindPopup(() => buildPopupEl(item, day, color, orderNum, prevItem), { closeButton: false });
+            marker.on('click', () => selectItem(item.id, { panMap: false, scrollList: true }));
+            marker.addTo(lMarkersLayer);
+            lMarkerById.set(item.id, marker);
+          });
+        }
+
+        if (fitAfter && coords.length > 0) {
+          lMap.fitBounds(coords, { padding: [50, 50], maxZoom: 15 });
+        }
+      }
+
+      function updatePinHighlights() {
+        for (const [id, marker] of gMarkerById.entries()) {
+          const sel = id === ui.selectedItemId;
+          const m = marker._meta || { color: '#D94F3D', orderNum: 1 };
+          marker.setIcon(createGooglePinIcon(m.color, m.orderNum, sel));
+          marker.setZIndex(sel ? 1000 : m.orderNum);
+        }
+        for (const [id, marker] of lMarkerById.entries()) {
+          const sel = id === ui.selectedItemId;
+          const el = marker.getElement();
+          if (el) el.querySelector('.custom-pin')?.classList.toggle('selected', sel);
+          marker.setZIndexOffset(sel ? 1000 : 100);
+        }
+      }
+
+      function focusItemOnMap(itemId) {
+        const item = trip.items.find(it => it.id === itemId);
+        if (!item) return;
+        const day = trip.days.find(d => d.id === item.dayId) || trip.days[0];
+        const color = getDayColor(day.id);
+        const dayItems = getDayItems(day.id);
+        const idx = dayItems.findIndex(it => it.id === item.id);
+        const prevItem = idx > 0 ? dayItems[idx - 1] : null;
+
+        if (isGoogleActive()) {
+          const marker = gMarkerById.get(itemId);
+          gMap.panTo({ lat: item.lat, lng: item.lng });
+          if (gMap.getZoom() < 15) gMap.setZoom(15);
+          if (marker && gInfoWindow) {
+            setTimeout(() => {
+              gInfoWindow.setContent(buildPopupEl(item, day, color, idx + 1, prevItem));
+              gInfoWindow.open({ anchor: marker, map: gMap });
+            }, 160);
+          }
+        } else if (lMap) {
+          const marker = lMarkerById.get(itemId);
+          lMap.flyTo([item.lat, item.lng], Math.max(lMap.getZoom(), 15), { duration: 0.4 });
+          if (marker) setTimeout(() => marker.openPopup(), 200);
+        }
+      }
+
+      function selectItem(itemId, opts = {}) {
+        ui.selectedItemId = itemId;
+        document.querySelectorAll('.item-card').forEach(el => {
+          el.classList.toggle('selected', el.dataset.itemId === itemId);
+        });
+        if (opts.scrollList) {
+          const card = document.querySelector(`.item-card[data-item-id="${CSS.escape(itemId)}"]`);
+          if (card) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        updatePinHighlights();
+        if (opts.panMap) focusItemOnMap(itemId);
+      }
+
+      // =========================================================
+      // UI Rendering (Day Strip + Vertical Timeline)
+      // =========================================================
+      function renderDayStrip() {
+        const strip = document.getElementById('day-strip');
+        let html = trip.days.map((day, idx) => {
+          const color = DAY_COLORS[idx % DAY_COLORS.length];
+          const active = ui.activeDayId === day.id ? 'active' : '';
+          return `
+            <button type="button" class="day-pill ${active}" data-day="${escapeHtml(day.id)}">
+              <span class="day-dot" style="background:${color}"></span>
+              <span>${escapeHtml(day.short)}</span>
+            </button>
+          `;
+        }).join('');
+        html += `
+          <button type="button" class="day-pill ${ui.activeDayId === 'all' ? 'active' : ''}" data-day="all">
+            전체 (${trip.items.length})
+          </button>
+        `;
+        strip.innerHTML = html;
+        strip.querySelectorAll('[data-day]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            ui.activeDayId = btn.dataset.day;
+            if (gInfoWindow) gInfoWindow.close();
+            if (lMap) lMap.closePopup();
+            renderDayStrip();
+            renderTimeline();
+            renderMap(true);
+          });
+        });
+      }
+
+      function renderPrepChecklist() {
+        const prepDone = trip.prepTips.filter(p => checkedSet.has(p.id)).length;
+        const badge = document.getElementById('prep-mini-count');
+        if (badge) badge.textContent = `${prepDone}/${trip.prepTips.length}`;
+
+        const btn = document.getElementById('btn-open-prep');
+        if (btn) btn.classList.toggle('active', ui.prepOpen);
+
+        const drawer = document.getElementById('prep-drawer');
+        if (!drawer) return;
+        drawer.classList.toggle('open', ui.prepOpen);
+        drawer.innerHTML = `
+          <div class="prep-drawer-head">
+            <span>🎒 공통 준비물 · 5인 택시 팁</span>
+            <span style="font-size:11px;color:var(--success)">${prepDone}/${trip.prepTips.length}</span>
+          </div>
+          ${trip.prepTips.map(p => {
+            const done = checkedSet.has(p.id);
+            return `
+              <label class="prep-item ${done ? 'done' : ''}">
+                <input type="checkbox" data-prep-id="${escapeHtml(p.id)}" ${done ? 'checked' : ''} />
+                <span>${escapeHtml(p.text)}</span>
+              </label>
+            `;
+          }).join('')}
+        `;
+        drawer.querySelectorAll('[data-prep-id]').forEach(chk => {
+          chk.addEventListener('change', () => {
+            const id = chk.dataset.prepId;
+            if (chk.checked) checkedSet.add(id); else checkedSet.delete(id);
+            saveChecks();
+            renderPrepChecklist();
+          });
+        });
+      }
+
+      function renderTimeline() {
+        const container = document.getElementById('sidebar-content');
+        const showDayHeaders = ui.activeDayId === 'all';
+        let html = '';
+
+        getVisibleDays().forEach(day => {
+          const color = getDayColor(day.id);
+          const items = getDayItems(day.id);
+          const collapsed = showDayHeaders && ui.collapsedDayIds.has(day.id);
+
+          html += `
+            <section class="day-section ${collapsed ? 'collapsed' : ''}" data-day-sec="${escapeHtml(day.id)}">
+              ${showDayHeaders ? `
+              <div class="day-header" data-toggle-day="${escapeHtml(day.id)}">
+                <div class="day-header-left">
+                  <div class="day-color-bar" style="background:${color}"></div>
+                  <div class="day-header-title">
+                    <span>${escapeHtml(day.label)} (${escapeHtml(day.short)})</span>
+                    <span class="day-header-sub">· ${escapeHtml(day.title)}</span>
+                  </div>
+                </div>
+                <span class="day-chevron">▾</span>
+              </div>
+              ` : ''}
+              <div class="timeline-list">
+          `;
+
+          items.forEach((item, idx) => {
+            const cat = CATEGORIES[item.category] || CATEGORIES.etc;
+            const done = checkedSet.has(item.id);
+            const selected = ui.selectedItemId === item.id;
+            const gmapsUrl = getPlaceMapsUrl(item);
+
+            html += `
+              <div class="item-row">
+                <div class="timeline-rail">
+                  <div class="order-badge" style="background:${color}">${idx + 1}</div>
+                  <div class="timeline-line"></div>
+                </div>
+                <article class="item-card ${selected ? 'selected' : ''} ${done ? 'done' : ''}" data-item-id="${escapeHtml(item.id)}">
+                  <div class="item-top">
+                    <div class="item-badges">
+                      <span class="time-pill">${escapeHtml(item.timeRange)}</span>
+                      <span class="cat-pill" style="background:${cat.bg};color:${cat.fg}">${cat.icon} ${cat.label}</span>
+                      ${item.reservation ? `<span class="reserve-pill">예약 필수</span>` : ''}
+                    </div>
+                    <button type="button" class="check-btn ${done ? 'checked' : ''}" data-check="${escapeHtml(item.id)}" title="방문 완료">✓</button>
+                  </div>
+                  <div class="item-title">${escapeHtml(item.title)}</div>
+                  <div class="item-memo">${escapeHtml(item.memo)}</div>
+                  ${item.reservation ? `<div class="reserve-callout">📌 ${escapeHtml(item.reservation)}</div>` : ''}
+                  <div class="item-actions">
+                    <a class="chip-btn" data-card-gmaps="${escapeHtml(item.id)}" href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" data-stop>🗺️ 구글맵</a>
+                    <button type="button" class="chip-btn nav" data-dir="${escapeHtml(item.id)}" data-stop>🧭 길찾기</button>
+                  </div>
+                </article>
+              </div>
+            `;
+          });
+
+          html += `</div></section>`;
+        });
+
+        container.innerHTML = html;
+        renderPrepChecklist();
+
+        // Wire timeline interactions
+        container.querySelectorAll('[data-toggle-day]').forEach(hdr => {
+          hdr.addEventListener('click', () => {
+            const id = hdr.dataset.toggleDay;
+            if (ui.collapsedDayIds.has(id)) ui.collapsedDayIds.delete(id);
+            else ui.collapsedDayIds.add(id);
+            container.querySelector(`[data-day-sec="${CSS.escape(id)}"]`)?.classList.toggle('collapsed', ui.collapsedDayIds.has(id));
+          });
+        });
+        container.querySelectorAll('[data-stop]').forEach(el => {
+          el.addEventListener('click', e => e.stopPropagation());
+        });
+        container.querySelectorAll('[data-check]').forEach(btn => {
+          btn.addEventListener('click', e => {
+            e.stopPropagation();
+            const id = btn.dataset.check;
+            if (checkedSet.has(id)) checkedSet.delete(id); else checkedSet.add(id);
+            saveChecks();
+            renderTimeline();
+          });
+        });
+        container.querySelectorAll('[data-dir]').forEach(btn => {
+          btn.addEventListener('click', e => {
+            e.stopPropagation();
+            openDirectionsModal(btn.dataset.dir);
+          });
+        });
+        container.querySelectorAll('.item-card').forEach(card => {
+          card.addEventListener('click', () => {
+            selectItem(card.dataset.itemId, { panMap: true, scrollList: false });
+          });
+        });
+      }
+
+      // =========================================================
+      // Directions Modal + Google Routes API (Real Road/Transit)
+      // =========================================================
+      let lastComputedRoute = null;
+      let routeReqSeq = 0;
+
+      function calcKm(lat1, lng1, lat2, lng2) {
+        const R = 6371;
+        const dLat = (lat2 - lat1) * Math.PI / 180;
+        const dLng = (lng2 - lng1) * Math.PI / 180;
+        const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLng / 2) ** 2;
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      }
+
+      function decodePolyline(encoded) {
+        const pts = [];
+        let idx = 0, lat = 0, lng = 0;
+        while (idx < encoded.length) {
+          let b, shift = 0, result = 0;
+          do {
+            b = encoded.charCodeAt(idx++) - 63;
+            result |= (b & 0x1f) << shift;
+            shift += 5;
+          } while (b >= 0x20);
+          lat += (result & 1) ? ~(result >> 1) : (result >> 1);
+          shift = 0; result = 0;
+          do {
+            b = encoded.charCodeAt(idx++) - 63;
+            result |= (b & 0x1f) << shift;
+            shift += 5;
+          } while (b >= 0x20);
+          lng += (result & 1) ? ~(result >> 1) : (result >> 1);
+          pts.push({ lat: lat / 1e5, lng: lng / 1e5 });
+        }
+        return pts;
+      }
+
+      function formatDurationSec(durStr) {
+        const sec = parseInt(String(durStr || '0').replace(/s$/, ''), 10);
+        if (!sec || isNaN(sec)) return '';
+        const mins = Math.max(1, Math.round(sec / 60));
+        if (mins < 60) return `약 ${mins}분`;
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        return m > 0 ? `약 ${h}시간 ${m}분` : `약 ${h}시간`;
+      }
+
+      function formatMeters(m) {
+        if (!m && m !== 0) return '';
+        return m < 1000 ? `${m}m` : `${(m / 1000).toFixed(1)}km`;
+      }
+
+      async function computeGoogleRoute(originLatLng, destLatLng, mode) {
+        const apiKey = ui.customApiKey || trip.googleMapsApiKey;
+        if (!apiKey) return null;
+        const travelMode = mode === 'driving' ? 'DRIVE' : mode === 'walking' ? 'WALK' : 'TRANSIT';
+        try {
+          const res = await fetch('https://routes.googleapis.com/directions/v2:computeRoutes', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-Goog-Api-Key': apiKey,
+              'X-Goog-FieldMask': 'routes.duration,routes.distanceMeters,routes.polyline.encodedPolyline,routes.legs.steps.travelMode,routes.legs.steps.staticDuration,routes.legs.steps.distanceMeters,routes.legs.steps.navigationInstruction,routes.legs.steps.transitDetails'
+            },
+            body: JSON.stringify({
+              origin: { location: { latLng: { latitude: originLatLng.lat, longitude: originLatLng.lng } } },
+              destination: { location: { latLng: { latitude: destLatLng.lat, longitude: destLatLng.lng } } },
+              travelMode,
+              languageCode: 'ko',
+              units: 'METRIC'
+            })
+          });
+          if (!res.ok) return null;
+          const json = await res.json();
+          const route = json.routes && json.routes[0];
+          if (!route) return null;
+          const path = route.polyline?.encodedPolyline ? decodePolyline(route.polyline.encodedPolyline) : [];
+          const steps = (route.legs && route.legs[0] && route.legs[0].steps) || [];
+          return {
+            distanceMeters: route.distanceMeters || 0,
+            duration: route.duration || '',
+            path,
+            steps,
+            mode
+          };
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function renderRouteStepsHtml(steps) {
+        if (!steps || !steps.length) return '';
+        const rows = [];
+        for (const st of steps) {
+          const dur = formatDurationSec(st.staticDuration);
+          if (st.travelMode === 'TRANSIT' && st.transitDetails) {
+            const td = st.transitDetails;
+            const line = td.transitLine || {};
+            const lineName = line.nameShort || line.name || '대중교통';
+            const bg = line.color || '#2563EB';
+            const dep = td.stopDetails?.departureStop?.name || '';
+            const arr = td.stopDetails?.arrivalStop?.name || '';
+            const stops = td.stopCount ? ` (${td.stopCount}정거장)` : '';
+            const stopText = dep && arr ? `${escapeHtml(dep)} → ${escapeHtml(arr)}${stops}` : escapeHtml(td.headsign || '');
+            rows.push(`
+              <div class="route-step">
+                <span class="route-step-ico">🚇</span>
+                <div><span class="route-line-chip" style="background:${escapeHtml(bg)}">${escapeHtml(lineName)}</span>${stopText}${dur ? ` · <b>${dur}</b>` : ''}</div>
+              </div>
+            `);
+          } else if (st.travelMode === 'WALK') {
+            const dStr = formatMeters(st.distanceMeters);
+            const txt = st.navigationInstruction?.instructions || '도보 이동';
+            rows.push(`
+              <div class="route-step">
+                <span class="route-step-ico">🚶</span>
+                <div>${escapeHtml(txt)}${dStr || dur ? ` <span style="color:var(--text-muted)">(${[dStr, dur].filter(Boolean).join(', ')})</span>` : ''}</div>
+              </div>
+            `);
+          } else if (st.navigationInstruction?.instructions) {
+            const dStr = formatMeters(st.distanceMeters);
+            rows.push(`
+              <div class="route-step">
+                <span class="route-step-ico">🚕</span>
+                <div>${escapeHtml(st.navigationInstruction.instructions)}${dStr ? ` <span style="color:var(--text-muted)">(${dStr})</span>` : ''}</div>
+              </div>
+            `);
+          }
+        }
+        if (!rows.length) return '';
+        return `<div class="route-steps">${rows.slice(0, 8).join('')}</div>`;
+      }
+
+      function clearDirectionLine() {
+        if (gDirectLine) { gDirectLine.setMap(null); gDirectLine = null; }
+        if (lDirectLine && lMap) { lMap.removeLayer(lDirectLine); lDirectLine = null; }
+        document.getElementById('btn-clear-route').style.display = 'none';
+      }
+
+      function openDirectionsModal(destId) {
+        const dayMap = new Map(trip.days.map(d => [d.id, d.short]));
+        const opts = trip.items.map(it =>
+          `<option value="${escapeHtml(it.id)}">[${escapeHtml(dayMap.get(it.dayId) || '')}] ${escapeHtml(it.title)}</option>`
+        ).join('');
+
+        const oSel = document.getElementById('dir-origin');
+        const dSel = document.getElementById('dir-dest');
+        oSel.innerHTML = `<option value="__gps__">📍 현재 위치 (내 GPS에서 출발)</option>` + opts;
+        dSel.innerHTML = opts;
+
+        const targetId = destId || ui.selectedItemId || getDayItems(getVisibleDays()[0].id)[0]?.id || trip.items[0].id;
+        dSel.value = targetId;
+        // If opening for a specific stop that has a previous stop on the same day, default to GPS (user preference)
+        oSel.value = '__gps__';
+
+        updateDirectionsInfo();
+        document.getElementById('directions-modal').classList.add('open');
+      }
+
+      async function updateDirectionsInfo() {
+        const oId = document.getElementById('dir-origin').value;
+        const dId = document.getElementById('dir-dest').value;
+        const origin = oId === '__gps__' ? null : trip.items.find(it => it.id === oId);
+        const dest = trip.items.find(it => it.id === dId);
+        const box = document.getElementById('dir-info-box');
+        const link = document.getElementById('btn-gmaps-dir');
+
+        lastComputedRoute = null;
+        if (!dest) return;
+        const mode = ui.dirMode || 'transit';
+        link.href = origin
+          ? `https://www.google.com/maps/dir/?api=1&origin=${origin.lat},${origin.lng}&destination=${dest.lat},${dest.lng}&travelmode=${mode}`
+          : getPlaceDirUrl(dest);
+
+        if (!origin) {
+          box.innerHTML = `<b>📍 현재 위치 → ${escapeHtml(dest.title)}</b><br/>아래 <b>🗺️ 지도에 표시</b>를 누르면 현재 GPS에서 실제 경로를 지도에 그리며, <b>구글맵 길찾기 ↗</b>로 실시간 내비게이션도 열 수 있습니다.`;
+          return;
+        }
+        const km = calcKm(origin.lat, origin.lng, dest.lat, dest.lng);
+        const dist = km < 1 ? `${Math.round(km * 1000)}m` : `${km.toFixed(1)}km`;
+        const walkMin = Math.max(1, Math.round((km * 1.25 / 4.2) * 60));
+        const taxiMin = Math.max(3, Math.round((km * 1.3 / 28) * 60));
+
+        box.innerHTML = `
+          <b>${escapeHtml(origin.title)} → ${escapeHtml(dest.title)}</b>
+          <div style="margin-top:4px;color:var(--text-muted)">실제 경로 계산 중... (직선 약 ${dist})</div>
+        `;
+
+        const seq = ++routeReqSeq;
+        const route = await computeGoogleRoute(
+          { lat: origin.lat, lng: origin.lng },
+          { lat: dest.lat, lng: dest.lng },
+          mode
+        );
+        if (seq !== routeReqSeq) return;
+
+        if (route && route.path.length) {
+          lastComputedRoute = { ...route, origin, dest };
+          const modeLabel = mode === 'driving' ? '🚕 택시·차량' : mode === 'walking' ? '🚶 도보' : '🚇 대중교통';
+          box.innerHTML = `
+            <b>${escapeHtml(origin.title)} → ${escapeHtml(dest.title)}</b>
+            <div class="route-summary-main">
+              <span class="route-badge">${modeLabel}</span>
+              <span>${formatDurationSec(route.duration)}</span>
+              <span style="color:var(--text-muted);font-weight:600">(${formatMeters(route.distanceMeters)})</span>
+            </div>
+            ${renderRouteStepsHtml(route.steps)}
+          `;
+        } else {
+          box.innerHTML = `
+            <b>${escapeHtml(origin.title)} → ${escapeHtml(dest.title)}</b><br/>
+            직선 거리 약 <b>${dist}</b> · 도보 약 ${walkMin}분 / 택시 약 ${taxiMin}분 예상
+          `;
+        }
+      }
+
+      function renderPathOnMap(path, summaryText) {
+        clearDirectionLine();
+        if (!path || path.length < 2) return;
+        const routeColor = ui.dirMode === 'walking' ? '#0F766E' : ui.dirMode === 'driving' ? '#2563EB' : '#D94F3D';
+        if (isGoogleActive()) {
+          gDirectLine = new google.maps.Polyline({
+            path,
+            strokeColor: routeColor,
+            strokeOpacity: 0.92,
+            strokeWeight: 5.5,
+            map: gMap
+          });
+          const b = new google.maps.LatLngBounds();
+          path.forEach(p => b.extend(p));
+          gMap.fitBounds(b, 65);
+        } else if (lMap) {
+          lDirectLine = L.polyline(path.map(p => [p.lat, p.lng]), {
+            color: routeColor, weight: 5.5, opacity: 0.92
+          }).addTo(lMap);
+          lMap.fitBounds(lDirectLine.getBounds(), { padding: [60, 60] });
+        }
+        document.getElementById('btn-clear-route').style.display = 'inline-flex';
+        showToast(summaryText || '실제 경로를 지도에 표시했습니다.');
+      }
+
+      async function drawSelectedRoute() {
+        const oId = document.getElementById('dir-origin').value;
+        const dId = document.getElementById('dir-dest').value;
+        const origin = oId === '__gps__' ? null : trip.items.find(it => it.id === oId);
+        const dest = trip.items.find(it => it.id === dId);
+        document.getElementById('directions-modal').classList.remove('open');
+        if (!dest) return;
+
+        if (!origin) {
+          if (!navigator.geolocation) {
+            focusItemOnMap(dest.id);
+            showToast('위치 정보를 지원하지 않아 목적지로 이동합니다.');
+            return;
+          }
+          showToast('현재 위치에서 실제 경로를 계산 중입니다...');
+          navigator.geolocation.getCurrentPosition(
+            async (pos) => {
+              const gps = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+              const route = await computeGoogleRoute(gps, { lat: dest.lat, lng: dest.lng }, ui.dirMode);
+              if (route && route.path.length) {
+                renderPathOnMap(route.path, `${formatDurationSec(route.duration)} (${formatMeters(route.distanceMeters)}) 경로 표시`);
+              } else {
+                renderPathOnMap([gps, { lat: dest.lat, lng: dest.lng }], '현재 위치 기준 직선 경로를 표시했습니다.');
+              }
+            },
+            () => {
+              focusItemOnMap(dest.id);
+              showToast('위치 권한이 거부되어 목적지로 이동합니다.');
+            },
+            { enableHighAccuracy: true, timeout: 8000 }
+          );
+          return;
+        }
+
+        if (lastComputedRoute && lastComputedRoute.origin?.id === origin.id && lastComputedRoute.dest?.id === dest.id && lastComputedRoute.mode === ui.dirMode) {
+          renderPathOnMap(
+            lastComputedRoute.path,
+            `${formatDurationSec(lastComputedRoute.duration)} (${formatMeters(lastComputedRoute.distanceMeters)}) 경로 표시`
+          );
+          return;
+        }
+
+        const route = await computeGoogleRoute({ lat: origin.lat, lng: origin.lng }, { lat: dest.lat, lng: dest.lng }, ui.dirMode);
+        if (route && route.path.length) {
+          renderPathOnMap(route.path, `${formatDurationSec(route.duration)} (${formatMeters(route.distanceMeters)}) 경로 표시`);
+        } else {
+          renderPathOnMap([{ lat: origin.lat, lng: origin.lng }, { lat: dest.lat, lng: dest.lng }], '선택한 구간을 지도에 표시했습니다.');
+        }
+      }
+
+      // =========================================================
+      // GPS Current Location + Floating Sheet Drag
+      // =========================================================
+      let gUserMarker = null;
+      let lUserMarker = null;
+
+      function locateCurrentUser() {
+        if (!navigator.geolocation) {
+          showToast('이 브라우저에서는 위치 기능을 지원하지 않습니다.');
+          return;
+        }
+        showToast('현재 위치를 찾는 중...');
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            const lat = pos.coords.latitude;
+            const lng = pos.coords.longitude;
+            if (isGoogleActive() && gMap) {
+              if (gUserMarker) gUserMarker.setMap(null);
+              gUserMarker = new google.maps.Marker({
+                position: { lat, lng },
+                map: gMap,
+                title: '현재 위치',
+                zIndex: 2000,
+                icon: {
+                  path: google.maps.SymbolPath.CIRCLE,
+                  scale: 8,
+                  fillColor: '#2563EB',
+                  fillOpacity: 1,
+                  strokeColor: '#FFFFFF',
+                  strokeWeight: 3
+                }
+              });
+              gMap.panTo({ lat, lng });
+              gMap.setZoom(15);
+            } else if (lMap) {
+              if (lUserMarker) lMap.removeLayer(lUserMarker);
+              lUserMarker = L.circleMarker([lat, lng], {
+                radius: 8, color: '#FFFFFF', weight: 3, fillColor: '#2563EB', fillOpacity: 1
+              }).addTo(lMap).bindPopup('현재 위치');
+              lMap.flyTo([lat, lng], 15, { duration: 0.45 });
+            }
+            showToast('현재 위치로 이동했습니다.');
+          },
+          () => {
+            showToast('위치 권한을 허용해 주시면 현재 위치를 표시할 수 있습니다.');
+          },
+          { enableHighAccuracy: true, timeout: 8000 }
+        );
+      }
+
+      function initResizers() {
+        const sidebar = document.getElementById('sidebar');
+        const btn = document.getElementById('btn-toggle-timeline');
+        const expandBtn = document.getElementById('btn-footer-expand');
+        const footer = document.getElementById('app-footer');
+        let pid = null, startY = 0, startH = 0, moved = false, snappedFold = false;
+
+        function getDefaultSheetH() {
+          return Math.round(window.innerHeight * 0.25);
+        }
+
+        function setFolded(folded) {
+          ui.timelineFolded = folded;
+          sidebar.classList.toggle('timeline-folded', folded);
+          sidebar.style.height = '';
+          const label = folded ? '일정 펼치기' : '일정 접기';
+          expandBtn.setAttribute('aria-label', label);
+          expandBtn.setAttribute('title', label);
+          invalidateMapSize();
+        }
+
+        expandBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (window.innerWidth > 900) return;
+          setFolded(!ui.timelineFolded);
+        });
+
+        footer.addEventListener('click', () => {
+          if (window.innerWidth > 900) return;
+          if (ui.timelineFolded) setFolded(false);
+        });
+
+        btn.addEventListener('pointerdown', (e) => {
+          if (window.innerWidth > 900) return;
+          pid = e.pointerId;
+          startY = e.clientY;
+          startH = sidebar.getBoundingClientRect().height;
+          moved = false;
+          snappedFold = false;
+          try { btn.setPointerCapture(pid); } catch (err) {}
+        });
+
+        btn.addEventListener('pointermove', (e) => {
+          if (pid !== e.pointerId || snappedFold) return;
+          const dy = startY - e.clientY;
+          if (!moved && Math.abs(dy) < 6) return;
+          moved = true;
+
+          const defaultH = getDefaultSheetH();
+          const maxH = Math.max(200, window.innerHeight - 76);
+          const nextH = startH + dy;
+
+          if (dy < 0 && nextH < defaultH - 12) {
+            snappedFold = true;
+            setFolded(true);
+            return;
+          }
+
+          const clampedH = Math.max(defaultH, Math.min(maxH, nextH));
+          ui.timelineFolded = false;
+          sidebar.classList.remove('timeline-folded');
+          sidebar.style.height = Math.round(clampedH) + 'px';
+          expandBtn.setAttribute('aria-label', '일정 접기');
+          expandBtn.setAttribute('title', '일정 접기');
+        });
+
+        function endDrag(e) {
+          if (pid !== e.pointerId) return;
+          pid = null;
+          try { btn.releasePointerCapture(e.pointerId); } catch (err) {}
+          if (!moved) {
+            setFolded(!ui.timelineFolded);
+            return;
+          }
+          if (!snappedFold && !ui.timelineFolded) {
+            const curH = sidebar.getBoundingClientRect().height;
+            if (curH < getDefaultSheetH() - 6) {
+              setFolded(true);
+              return;
+            }
+          }
+          invalidateMapSize();
+        }
+        btn.addEventListener('pointerup', endDrag);
+        btn.addEventListener('pointercancel', endDrag);
+
+        window.addEventListener('resize', () => {
+          if (window.innerWidth > 900) {
+            sidebar.style.height = '';
+            sidebar.classList.remove('timeline-folded');
+          }
+          invalidateMapSize();
+        });
+      }
+
+      // =========================================================
+      // Global Events & Bootstrap
+      // =========================================================
+      function bindEvents() {
+        document.getElementById('btn-fit-bounds').addEventListener('click', () => renderMap(true));
+        document.getElementById('btn-my-location').addEventListener('click', locateCurrentUser);
+        document.getElementById('btn-open-directions').addEventListener('click', () => openDirectionsModal());
+        document.getElementById('btn-clear-route').addEventListener('click', () => {
+          clearDirectionLine();
+          showToast('경로 표시를 지웠습니다.');
+        });
+        // Settings Modal
+        let draftSettings = {};
+        function openSettingsModal() {
+          draftSettings = {
+            mapEngine: ui.mapEngine,
+            dirMode: ui.dirMode,
+            defaultSheetSize: ui.defaultSheetSize
+          };
+          document.querySelectorAll('#set-engine-grid .mode-btn').forEach(b => {
+            b.classList.toggle('active', b.dataset.engine === draftSettings.mapEngine);
+          });
+          document.querySelectorAll('#set-mode-grid .mode-btn').forEach(b => {
+            b.classList.toggle('active', b.dataset.mode === draftSettings.dirMode);
+          });
+          document.querySelectorAll('#set-sheet-grid .mode-btn').forEach(b => {
+            b.classList.toggle('active', b.dataset.sheet === draftSettings.defaultSheetSize);
+          });
+          document.getElementById('set-api-key').value = ui.customApiKey || '';
+          document.getElementById('settings-modal').classList.add('open');
+        }
+
+        document.getElementById('btn-map-engine').addEventListener('click', openSettingsModal);
+        document.getElementById('btn-close-settings').addEventListener('click', () => {
+          document.getElementById('settings-modal').classList.remove('open');
+        });
+        document.getElementById('settings-modal').addEventListener('click', (e) => {
+          if (e.target.id === 'settings-modal') e.target.classList.remove('open');
+        });
+        document.querySelectorAll('#set-engine-grid .mode-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            draftSettings.mapEngine = btn.dataset.engine;
+            document.querySelectorAll('#set-engine-grid .mode-btn').forEach(b => b.classList.toggle('active', b === btn));
+          });
+        });
+        document.querySelectorAll('#set-mode-grid .mode-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            draftSettings.dirMode = btn.dataset.mode;
+            document.querySelectorAll('#set-mode-grid .mode-btn').forEach(b => b.classList.toggle('active', b === btn));
+          });
+        });
+        document.querySelectorAll('#set-sheet-grid .mode-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            draftSettings.defaultSheetSize = btn.dataset.sheet;
+            document.querySelectorAll('#set-sheet-grid .mode-btn').forEach(b => b.classList.toggle('active', b === btn));
+          });
+        });
+        document.getElementById('btn-reset-checks').addEventListener('click', () => {
+          checkedSet.clear();
+          saveChecks();
+          renderTimeline();
+          showToast('방문 · 준비물 체크를 초기화했습니다.');
+        });
+        document.getElementById('btn-save-settings').addEventListener('click', () => {
+          const prevEngine = ui.mapEngine;
+          const prevKey = ui.customApiKey;
+          ui.mapEngine = draftSettings.mapEngine;
+          ui.dirMode = draftSettings.dirMode;
+          ui.defaultSheetSize = draftSettings.defaultSheetSize;
+          ui.customApiKey = document.getElementById('set-api-key').value.trim();
+          saveSettings();
+          applyDefaultSheetSize();
+
+          document.querySelectorAll('#dir-mode-grid .mode-btn').forEach(b => {
+            b.classList.toggle('active', b.dataset.mode === ui.dirMode);
+          });
+
+          const activeKey = ui.customApiKey || trip.googleMapsApiKey;
+          if (ui.mapEngine !== prevEngine || ui.customApiKey !== prevKey) {
+            if (ui.mapEngine === 'google' && !googleReady && !googleFailed && activeKey) {
+              loadGoogleMaps(activeKey);
+            } else {
+              syncMapVisibility();
+              renderMap(true);
+            }
+          }
+          document.getElementById('settings-modal').classList.remove('open');
+          showToast('설정을 저장했습니다.');
+        });
+
+        // Upward Prep Combobox Toggle
+        document.getElementById('btn-open-prep').addEventListener('click', (e) => {
+          e.stopPropagation();
+          ui.prepOpen = !ui.prepOpen;
+          renderPrepChecklist();
+        });
+        document.addEventListener('click', (e) => {
+          if (!ui.prepOpen) return;
+          const drawer = document.getElementById('prep-drawer');
+          const btn = document.getElementById('btn-open-prep');
+          if (drawer && !drawer.contains(e.target) && btn && !btn.contains(e.target)) {
+            ui.prepOpen = false;
+            renderPrepChecklist();
+          }
+        });
+
+        // Directions Modal
+        document.getElementById('btn-close-dir').addEventListener('click', () => {
+          document.getElementById('directions-modal').classList.remove('open');
+        });
+        document.getElementById('directions-modal').addEventListener('click', (e) => {
+          if (e.target.id === 'directions-modal') e.target.classList.remove('open');
+        });
+        document.getElementById('dir-origin').addEventListener('change', updateDirectionsInfo);
+        document.getElementById('dir-dest').addEventListener('change', updateDirectionsInfo);
+        document.getElementById('btn-swap-dir').addEventListener('click', () => {
+          const o = document.getElementById('dir-origin');
+          const d = document.getElementById('dir-dest');
+          if (o.value === '__gps__') return;
+          const tmp = o.value; o.value = d.value; d.value = tmp;
+          updateDirectionsInfo();
+        });
+        document.querySelectorAll('#dir-mode-grid .mode-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            ui.dirMode = btn.dataset.mode;
+            document.querySelectorAll('#dir-mode-grid .mode-btn').forEach(b => b.classList.toggle('active', b === btn));
+            updateDirectionsInfo();
+          });
+        });
+        document.getElementById('btn-draw-route').addEventListener('click', drawSelectedRoute);
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            document.getElementById('directions-modal').classList.remove('open');
+            document.getElementById('settings-modal').classList.remove('open');
+            if (ui.prepOpen) {
+              ui.prepOpen = false;
+              renderPrepChecklist();
+            }
+          }
+        });
+      }
+
+      function applyDefaultSheetSize() {
+        const sidebar = document.getElementById('sidebar');
+        const expandBtn = document.getElementById('btn-footer-expand');
+        if (!sidebar || window.innerWidth > 900) return;
+        if (ui.defaultSheetSize === 'folded') {
+          ui.timelineFolded = true;
+          sidebar.classList.add('timeline-folded');
+          sidebar.style.height = '';
+          if (expandBtn) { expandBtn.setAttribute('aria-label', '일정 펼치기'); expandBtn.setAttribute('title', '일정 펼치기'); }
+        } else {
+          ui.timelineFolded = false;
+          sidebar.classList.remove('timeline-folded');
+          sidebar.style.height = ui.defaultSheetSize === 'half' ? '50dvh' : '';
+          if (expandBtn) { expandBtn.setAttribute('aria-label', '일정 접기'); expandBtn.setAttribute('title', '일정 접기'); }
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        trip = JSON.parse(document.getElementById('trip-data').textContent);
+        loadChecks();
+        mountShell();
+        applyDefaultSheetSize();
+        initResizers();
+        bindEvents();
+        document.querySelectorAll('#dir-mode-grid .mode-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.mode === ui.dirMode);
+        });
+        renderDayStrip();
+        renderTimeline();
+        initMaps();
+      });
+    })();
+  </script>
+</body>
+</html>
