@@ -1165,7 +1165,7 @@
 
     @media (max-width: 640px) {
       .footer-sub { display: none; }
-      .sidebar-scroll { padding: 10px; gap: 10px; }
+      .sidebar-scroll { padding: 8px 9px; gap: 9px; }
       .item-card { padding: 9px 11px; }
       .modal-backdrop { padding: 0; align-items: flex-end; }
       .modal-dialog {
@@ -1175,6 +1175,28 @@
       }
       .modal-footer { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
       .form-field select, .form-field input { font-size: 16px; }
+
+      /* Mobile-compact map pins & InfoWindow popup */
+      .gm-style-iw-c {
+        padding: 7px 9px !important;
+        border-radius: 12px !important;
+      }
+      .popup-wrap {
+        min-width: 185px;
+        max-width: min(218px, calc(100vw - 88px));
+      }
+      .popup-top-row { margin-bottom: 4px; gap: 4px; }
+      .popup-meta { font-size: 10px; gap: 4px; }
+      .popup-day-pill { padding: 1.5px 6px; }
+      .popup-close-x { width: 19px; height: 19px; font-size: 10.5px; }
+      .popup-photo-slot { height: 84px; border-radius: 8px; margin-bottom: 5px; }
+      .popup-photo-nav { width: 20px; height: 20px; font-size: 11px; }
+      .popup-photo-counter, .popup-rating-badge { font-size: 9.5px; padding: 1.5px 5px; }
+      .popup-title { font-size: 12.5px; margin-bottom: 3px; line-height: 1.3; }
+      .popup-memo { font-size: 11px; line-height: 1.38; margin-bottom: 6px; }
+      .popup-actions { padding-top: 5px; gap: 3px; }
+      .popup-btn { font-size: 9.5px; padding: 2.5px 5px; border-radius: 5px; }
+      .custom-pin { width: 22px; height: 22px; font-size: 10px; }
     }
   </style>
 </head>
@@ -1770,8 +1792,9 @@
       }
 
       function createGooglePinIcon(color, num, selected) {
-        const w = selected ? 38 : 30;
-        const h = selected ? 47 : 37;
+        const compact = window.innerWidth <= 640;
+        const w = compact ? (selected ? 27 : 22) : (selected ? 32 : 26);
+        const h = compact ? (selected ? 34 : 28) : (selected ? 40 : 32);
         const halo = selected
           ? `<circle cx="21" cy="19" r="17.5" fill="none" stroke="${color}" stroke-opacity="0.38" stroke-width="3"/>`
           : '';
@@ -2079,9 +2102,15 @@
         }
 
         if (fitAfter && countTotal > 0) {
-          gMap.fitBounds(bounds, 50);
+          const isNarrow = window.innerWidth <= 900;
+          const isPhone = window.innerWidth <= 640;
+          const pad = isNarrow
+            ? { top: 56, right: 32, bottom: Math.round(window.innerHeight * 0.28), left: 32 }
+            : 50;
+          gMap.fitBounds(bounds, pad);
+          const maxZ = isPhone ? 13 : 14;
           google.maps.event.addListenerOnce(gMap, 'idle', () => {
-            if (gMap.getZoom() > 15) gMap.setZoom(15);
+            if (gMap.getZoom() > maxZ) gMap.setZoom(maxZ);
           });
         }
       }
@@ -2138,7 +2167,8 @@
         }
 
         if (fitAfter && coords.length > 0) {
-          lMap.fitBounds(coords, { padding: [50, 50], maxZoom: 15 });
+          const isPhone = window.innerWidth <= 640;
+          lMap.fitBounds(coords, { padding: [45, 45], maxZoom: isPhone ? 13 : 14 });
         }
       }
 
@@ -2166,10 +2196,11 @@
         const idx = dayItems.findIndex(it => it.id === item.id);
         const prevItem = idx > 0 ? dayItems[idx - 1] : null;
 
+        const targetZoom = window.innerWidth <= 640 ? 14 : 15;
         if (isGoogleActive()) {
           const marker = gMarkerById.get(itemId);
           gMap.panTo({ lat: item.lat, lng: item.lng });
-          if (gMap.getZoom() < 15) gMap.setZoom(15);
+          if (gMap.getZoom() < targetZoom) gMap.setZoom(targetZoom);
           if (marker && gInfoWindow) {
             setTimeout(() => {
               gInfoWindow.setContent(buildPopupEl(item, day, color, idx + 1, prevItem));
@@ -2178,7 +2209,7 @@
           }
         } else if (lMap) {
           const marker = lMarkerById.get(itemId);
-          lMap.flyTo([item.lat, item.lng], Math.max(lMap.getZoom(), 15), { duration: 0.4 });
+          lMap.flyTo([item.lat, item.lng], Math.max(lMap.getZoom(), targetZoom), { duration: 0.4 });
           if (marker) setTimeout(() => marker.openPopup(), 200);
         }
       }
