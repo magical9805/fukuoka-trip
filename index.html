@@ -166,6 +166,51 @@
       z-index: 25;
     }
 
+    /* Floating Prev / Next Stop Stepper (Top-Right Above Bottom Floating Card) */
+    .floating-stop-nav {
+      position: absolute;
+      bottom: calc(100% + 6px);
+      right: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
+      z-index: 28;
+    }
+    .stop-nav-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      transition: background 0.14s, transform 0.12s;
+    }
+    .stop-nav-btn:hover { background: var(--bg-subtle); }
+    .stop-nav-btn:active { transform: scale(0.92); }
+    .stop-nav-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--text-secondary);
+      padding: 0 3px;
+      min-width: 28px;
+      text-align: center;
+      user-select: none;
+    }
+
     /* Mobile Sheet Drag Handle */
     .mobile-sheet-toggle {
       display: none;
@@ -1483,7 +1528,7 @@
         etc:       { label: '기타', icon: '📌', bg: '#F3F4F6', fg: '#374151' }
       };
 
-      const APP_VERSION = 'v1.7';
+      const APP_VERSION = 'v1.8';
       const CHECK_STORAGE_KEY = 'fukuoka_beppu_2027_checks_v2';
       const ENGINE_STORAGE_KEY = 'fukuoka_beppu_2027_engine_v2';
       const SETTINGS_STORAGE_KEY = 'fukuoka_beppu_2027_settings_v1';
@@ -1612,6 +1657,11 @@
 
           <aside class="sidebar" id="sidebar">
             <div class="version-badge" id="version-badge">${APP_VERSION}</div>
+            <div class="floating-stop-nav" id="floating-stop-nav" aria-label="일정 이동">
+              <button type="button" class="stop-nav-btn" id="btn-prev-stop" title="이전 일정" aria-label="이전 일정">‹</button>
+              <span class="stop-nav-label" id="nav-stop-label">1/7</span>
+              <button type="button" class="stop-nav-btn" id="btn-next-stop" title="다음 일정" aria-label="다음 일정">›</button>
+            </div>
             <div class="prep-drawer" id="prep-drawer"></div>
             <div class="sidebar-surface">
               <button type="button" class="mobile-sheet-toggle" id="btn-toggle-timeline" aria-label="타임라인 크기 조절">
@@ -2254,6 +2304,32 @@
         }
       }
 
+      function getVisibleItems() {
+        return getVisibleDays().flatMap(d => getDayItems(d.id));
+      }
+
+      function updateStopNavLabel() {
+        const lbl = document.getElementById('nav-stop-label');
+        if (!lbl) return;
+        const items = getVisibleItems();
+        if (!items.length) { lbl.textContent = '0/0'; return; }
+        const idx = items.findIndex(it => it.id === ui.selectedItemId);
+        lbl.textContent = idx >= 0 ? `${idx + 1}/${items.length}` : `·/${items.length}`;
+      }
+
+      function stepStop(delta) {
+        const items = getVisibleItems();
+        if (!items.length) return;
+        const curIdx = items.findIndex(it => it.id === ui.selectedItemId);
+        let nextIdx;
+        if (curIdx < 0) {
+          nextIdx = delta >= 0 ? 0 : items.length - 1;
+        } else {
+          nextIdx = (curIdx + delta + items.length) % items.length;
+        }
+        selectItem(items[nextIdx].id, { panMap: true, scrollList: true });
+      }
+
       function selectItem(itemId, opts = {}) {
         ui.selectedItemId = itemId;
         document.querySelectorAll('.item-card').forEach(el => {
@@ -2264,6 +2340,7 @@
           if (card) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
         updatePinHighlights();
+        updateStopNavLabel();
         if (opts.panMap) focusItemOnMap(itemId);
       }
 
@@ -2401,6 +2478,7 @@
 
         container.innerHTML = html;
         renderPrepChecklist();
+        updateStopNavLabel();
 
         // Wire timeline interactions
         container.querySelectorAll('[data-toggle-day]').forEach(hdr => {
@@ -2877,6 +2955,8 @@
       // =========================================================
       function bindEvents() {
         document.getElementById('btn-fit-bounds').addEventListener('click', () => renderMap(true));
+        document.getElementById('btn-prev-stop').addEventListener('click', () => stepStop(-1));
+        document.getElementById('btn-next-stop').addEventListener('click', () => stepStop(1));
         document.getElementById('btn-my-location').addEventListener('click', locateCurrentUser);
         document.getElementById('btn-open-directions').addEventListener('click', () => openDirectionsModal());
         document.getElementById('btn-clear-route').addEventListener('click', () => {
