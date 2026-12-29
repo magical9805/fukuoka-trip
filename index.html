@@ -147,6 +147,24 @@
       overflow: hidden;
       border-radius: inherit;
     }
+    .version-badge {
+      position: absolute;
+      bottom: calc(100% + 5px);
+      left: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      color: rgba(31, 36, 33, 0.58);
+      background: rgba(255, 255, 255, 0.58);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      pointer-events: none;
+      user-select: none;
+      letter-spacing: 0.02em;
+      z-index: 25;
+    }
 
     /* Mobile Sheet Drag Handle */
     .mobile-sheet-toggle {
@@ -1456,6 +1474,7 @@
         etc:       { label: '기타', icon: '📌', bg: '#F3F4F6', fg: '#374151' }
       };
 
+      const APP_VERSION = 'v1.2';
       const CHECK_STORAGE_KEY = 'fukuoka_beppu_2027_checks_v2';
       const ENGINE_STORAGE_KEY = 'fukuoka_beppu_2027_engine_v2';
       const SETTINGS_STORAGE_KEY = 'fukuoka_beppu_2027_settings_v1';
@@ -1583,6 +1602,7 @@
           </div>
 
           <aside class="sidebar" id="sidebar">
+            <div class="version-badge" id="version-badge">${APP_VERSION}</div>
             <div class="prep-drawer" id="prep-drawer"></div>
             <div class="sidebar-surface">
               <button type="button" class="mobile-sheet-toggle" id="btn-toggle-timeline" aria-label="타임라인 크기 조절">
