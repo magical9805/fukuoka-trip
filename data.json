@@ -153,12 +153,25 @@
       "id": "item-202",
       "dayId": "day-2",
       "timeRange": "11:15 ~ 12:30",
-      "title": "[점심] 토요츠네 본점 & 기타하마 공원",
+      "title": "[점심] 토요츠네 본점",
       "category": "food",
       "lat": 33.2798,
       "lng": 131.507,
       "memo": "특선 텐동·토리텐 정식 식사 후 바로 앞 해변 공원에서 가족사진 촬영",
-      "reservation": ""
+      "reservation": "",
+      "showPhoto": true
+    },
+    {
+      "id": "item-1798613643799",
+      "dayId": "day-2",
+      "timeRange": "11:15 ~ 12:30",
+      "title": "기타하마 공원",
+      "category": "sight",
+      "lat": 33.27873,
+      "lng": 131.50685,
+      "memo": "",
+      "reservation": "",
+      "showPhoto": true
     },
     {
       "id": "item-203",
@@ -169,17 +182,6 @@
       "lat": 33.3168,
       "lng": 131.4687,
       "memo": "기타하마 버스센터에서 카메노이 버스(24·20·16번 등, 현금 1,000엔권 준비) 탑승 후 '우미지고쿠마에' 하차",
-      "reservation": ""
-    },
-    {
-      "id": "item-204",
-      "dayId": "day-2",
-      "timeRange": "15:30 ~",
-      "title": "스기노이 호텔 복귀 및 온천 휴식",
-      "category": "stay",
-      "lat": 33.2831,
-      "lng": 131.4757,
-      "memo": "온천 입구에서 택시 2대(약 10~15분) 복귀, 타나유 노천탕 및 아쿠아가든 이용",
       "reservation": ""
     },
     {
@@ -462,6 +464,17 @@
       "lat": 33.28631,
       "lng": 131.4705,
       "memo": "벳푸역 서쪽 출구 무료 셔틀버스 이용, 석식 뷔페 및 온천 휴식",
+      "reservation": ""
+    },
+    {
+      "id": "item-204",
+      "dayId": "day-2",
+      "timeRange": "15:30 ~",
+      "title": "스기노이 호텔 복귀 및 온천 휴식",
+      "category": "stay",
+      "lat": 33.2831,
+      "lng": 131.4757,
+      "memo": "온천 입구에서 택시 2대(약 10~15분) 복귀, 타나유 노천탕 및 아쿠아가든 이용",
       "reservation": ""
     }
   ]
