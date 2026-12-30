@@ -1960,7 +1960,7 @@
         etc:       { label: '기타', icon: '📌', bg: '#F3F4F6', fg: '#374151' }
       };
 
-      const APP_VERSION = 'v1.12.2';
+      const APP_VERSION = 'v1.12.3';
       const CHECK_STORAGE_KEY = 'fukuoka_beppu_2027_checks_v2';
       const ENGINE_STORAGE_KEY = 'fukuoka_beppu_2027_engine_v2';
       const SETTINGS_STORAGE_KEY = 'fukuoka_beppu_2027_settings_v1';
@@ -2292,8 +2292,12 @@
                   </div>
                   <div class="form-field">
                     <label for="ed-title">장소 / 제목</label>
+                    <input type="text" id="ed-title" placeholder="일정에 표시할 제목 입력" />
+                  </div>
+                  <div class="form-field">
+                    <label for="ed-search-query">좌표 검색 키워드 (선택 · 제목과 별도)</label>
                     <div style="display:flex;gap:6px">
-                      <input type="text" id="ed-title" placeholder="가게명 또는 장소 입력" style="flex:1" />
+                      <input type="text" id="ed-search-query" placeholder="검색할 가게명 또는 구글맵 링크 입력" style="flex:1" />
                       <button type="button" class="btn" id="btn-ed-search-coord" style="padding:6px 9px;font-size:11.5px;flex-shrink:0">🔍 좌표 찾기</button>
                     </div>
                   </div>
@@ -4062,6 +4066,7 @@
           document.getElementById('ed-time').value = item ? item.timeRange : '';
           document.getElementById('ed-cat').value = item ? (item.category || 'etc') : 'food';
           document.getElementById('ed-title').value = item ? item.title : '';
+          document.getElementById('ed-search-query').value = '';
           document.getElementById('ed-resv').value = item ? (item.reservation || '') : '';
           document.getElementById('ed-memo').value = item ? (item.memo || '') : '';
           const fallbackLat = editorDayId === 'day-2' ? 33.2798 : 33.5897;
@@ -4295,13 +4300,13 @@
         document.getElementById('btn-editor-add').addEventListener('click', () => openEditorForm(null));
         document.getElementById('btn-editor-form-cancel').addEventListener('click', closeEditorForm);
 
-        // Auto-find coordinates by place name (Google Places -> Nominatim fallback)
-        document.getElementById('btn-ed-search-coord').addEventListener('click', async () => {
-          const rawTitle = document.getElementById('ed-title').value.trim();
-          if (!rawTitle) { showToast('먼저 장소 / 제목을 입력해 주세요.'); return; }
+        // Auto-find coordinates by separate search keyword (fallback to title if empty)
+        const runCoordSearch = async () => {
+          const rawQuery = document.getElementById('ed-search-query').value.trim() || document.getElementById('ed-title').value.trim();
+          if (!rawQuery) { showToast('검색할 키워드를 입력해 주세요.'); return; }
 
           // 1) Direct lat,lng or Google Maps URL pasted
-          const urlMatch = rawTitle.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || rawTitle.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
+          const urlMatch = rawQuery.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || rawQuery.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
           if (urlMatch) {
             document.getElementById('ed-lat').value = Number(urlMatch[1]).toFixed(5);
             document.getElementById('ed-lng').value = Number(urlMatch[2]).toFixed(5);
@@ -4314,7 +4319,7 @@
           btn.textContent = '검색 중...';
           const isBeppu = editorDayId === 'day-2';
           const city = isBeppu ? '벳푸' : '후쿠오카';
-          const cleanName = buildPlaceQuery({ title: rawTitle });
+          const cleanName = buildPlaceQuery({ title: rawQuery });
 
           try {
             let found = null;
@@ -4360,6 +4365,10 @@
             btn.disabled = false;
             btn.textContent = '🔍 좌표 찾기';
           }
+        };
+        document.getElementById('btn-ed-search-coord').addEventListener('click', runCoordSearch);
+        document.getElementById('ed-search-query').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') { e.preventDefault(); runCoordSearch(); }
         });
 
         // Pick coordinate directly on map
