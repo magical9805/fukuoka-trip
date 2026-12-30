@@ -951,13 +951,7 @@
       transition: transform 0.16s ease-out;
     }
     .liquid-pin-anchor.is-detail {
-      z-index: 900 !important;
-    }
-    .liquid-pin-anchor.is-pill {
-      z-index: 40;
-    }
-    .liquid-pin-anchor.is-collapsed {
-      z-index: 20;
+      z-index: 950 !important;
     }
     .leaflet-marker-icon.liquid-leaflet-icon {
       background: transparent !important;
@@ -2015,7 +2009,7 @@
         etc:       { label: '기타', icon: '📌', bg: '#F3F4F6', fg: '#374151' }
       };
 
-      const APP_VERSION = 'v1.12.10';
+      const APP_VERSION = 'v1.12.11';
       const CHECK_STORAGE_KEY = 'fukuoka_beppu_2027_checks_v2';
       const ENGINE_STORAGE_KEY = 'fukuoka_beppu_2027_engine_v2';
       const SETTINGS_STORAGE_KEY = 'fukuoka_beppu_2027_settings_v1';
@@ -2997,7 +2991,23 @@
         }
       }
 
-      function applyPinVisualState(anchorEl, item) {
+      function computePinZIndex(item, orderNum) {
+        if (ui.selectedItemId === item.id) return 950;
+        let curOrder = 0;
+        if (ui.selectedItemId) {
+          const selItem = trip.items.find(it => it.id === ui.selectedItemId);
+          if (selItem && selItem.dayId === item.dayId) {
+            const dayItems = getDayItems(item.dayId);
+            const selIdx = dayItems.findIndex(it => it.id === selItem.id);
+            if (selIdx >= 0) curOrder = selIdx + 1;
+          }
+        }
+        // Lower orderNum has higher priority; upcoming stops (> curOrder) rank above already-passed stops (< curOrder)
+        if (orderNum > curOrder) return 500 - orderNum;
+        return 200 - orderNum;
+      }
+
+      function applyPinVisualState(anchorEl, item, orderNum) {
         if (!anchorEl) return;
         const pinEl = anchorEl.querySelector('.liquid-pin');
         if (!pinEl) return;
@@ -3005,6 +3015,9 @@
         anchorEl.classList.toggle('is-collapsed', st === 'collapsed');
         anchorEl.classList.toggle('is-pill', st === 'pill');
         anchorEl.classList.toggle('is-detail', st === 'detail');
+        if (typeof orderNum === 'number') {
+          anchorEl.style.zIndex = String(computePinZIndex(item, orderNum));
+        }
         pinEl.classList.toggle('state-collapsed', st === 'collapsed');
         pinEl.classList.toggle('state-pill', st === 'pill');
         pinEl.classList.toggle('state-detail', st === 'detail');
@@ -3077,7 +3090,7 @@
           }
         });
 
-        applyPinVisualState(anchor, item);
+        applyPinVisualState(anchor, item, orderNum);
         return anchor;
       }
 
@@ -3089,6 +3102,7 @@
             this.latLng = new google.maps.LatLng(latLng.lat, latLng.lng);
             this.el = anchor;
             this.item = item;
+            this.orderNum = orderNum;
           }
           onAdd() {
             google.maps.OverlayView.preventMapHitsAndGesturesFrom(this.el);
@@ -3106,7 +3120,7 @@
             if (this.el.parentNode) this.el.parentNode.removeChild(this.el);
           }
           syncState() {
-            applyPinVisualState(this.el, this.item);
+            applyPinVisualState(this.el, this.item, this.orderNum);
           }
         }
         const ov = new LiquidPinOverlay();
@@ -3150,17 +3164,7 @@
           }
 
           items.forEach((item, idx) => {
-            const key = item.lat.toFixed(4) + ',' + item.lng.toFixed(4);
-            const seen = coordSeen.get(key) || 0;
-            coordSeen.set(key, seen + 1);
-            let lat = item.lat, lng = item.lng;
-            if (seen > 0) {
-              const ang = seen * 2.2;
-              const r = 0.00022 * (1 + Math.floor(seen / 4) * 0.6);
-              lat += Math.sin(ang) * r;
-              lng += Math.cos(ang) * r;
-            }
-
+            const lat = item.lat, lng = item.lng;
             bounds.extend({ lat: item.lat, lng: item.lng });
             countTotal += 1;
 
@@ -3206,16 +3210,7 @@
           }
 
           items.forEach((item, idx) => {
-            const key = item.lat.toFixed(4) + ',' + item.lng.toFixed(4);
-            const seen = coordSeen.get(key) || 0;
-            coordSeen.set(key, seen + 1);
-            let lat = item.lat, lng = item.lng;
-            if (seen > 0) {
-              const ang = seen * 2.2;
-              const r = 0.00022 * (1 + Math.floor(seen / 4) * 0.6);
-              lat += Math.sin(ang) * r;
-              lng += Math.cos(ang) * r;
-            }
+            const lat = item.lat, lng = item.lng;
             coords.push([item.lat, item.lng]);
             const orderNum = idx + 1;
             const anchorEl = buildUnifiedPinEl(item, day, color, orderNum);
@@ -3230,7 +3225,7 @@
             const marker = L.marker([lat, lng], {
               icon,
               interactive: false,
-              zIndexOffset: getPinState(item.id) === 'detail' ? 1000 : (getPinState(item.id) === 'pill' ? 200 : 100)
+              zIndexOffset: computePinZIndex(item, orderNum)
             });
             marker.addTo(lMarkersLayer);
             const container = marker.getElement();
@@ -3240,6 +3235,7 @@
             }
             marker._liquidAnchor = anchorEl;
             marker._liquidItem = item;
+            marker._orderNum = orderNum;
             lMarkerById.set(item.id, marker);
           });
         }
@@ -3262,9 +3258,8 @@
         }
         for (const [id, marker] of lMarkerById.entries()) {
           if (marker._liquidAnchor && marker._liquidItem) {
-            applyPinVisualState(marker._liquidAnchor, marker._liquidItem);
-            const st = getPinState(id);
-            marker.setZIndexOffset(st === 'detail' ? 1000 : (st === 'pill' ? 200 : 100));
+            applyPinVisualState(marker._liquidAnchor, marker._liquidItem, marker._orderNum);
+            marker.setZIndexOffset(computePinZIndex(marker._liquidItem, marker._orderNum || 1));
           }
         }
       }
