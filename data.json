@@ -353,23 +353,25 @@
       "id": "item-406",
       "dayId": "day-4",
       "timeRange": "16:00 ~ 17:45",
-      "title": "텐진 지하상가 · 링고 애플파이 · 빵 스톡",
+      "title": "텐진 지하상가",
       "category": "shopping",
-      "lat": 33.5916,
-      "lng": 130.4041,
+      "lat": 33.59138,
+      "lng": 130.39889,
       "memo": "지하철로 텐진역 이동 후 쇼핑 및 베이커리(빵 스톡 19:00 마감) 방문",
-      "reservation": ""
+      "reservation": "",
+      "showPhoto": true
     },
     {
-      "id": "item-407",
+      "id": "item-1798612462809",
       "dayId": "day-4",
-      "timeRange": "18:00 ~ 20:00",
-      "title": "[저녁] 토노가와 후쿠오카 텐진점",
+      "timeRange": "16:00 ~ 17:45",
+      "title": "링고 애플파이",
       "category": "food",
-      "lat": 33.59296,
-      "lng": 130.39687,
-      "memo": "철판 오코노미야키 · 야키소바",
-      "reservation": "18:00 (5인) · 전화 예약 +81 92-715-6554 (16:30~17:45 통화 권장)"
+      "lat": 33.59055,
+      "lng": 130.39905,
+      "memo": "",
+      "reservation": "",
+      "showPhoto": true
     },
     {
       "id": "item-501",
@@ -414,6 +416,29 @@
       "lng": 131.4705,
       "memo": "벳푸역 서쪽 출구 무료 셔틀버스 이용, 석식 뷔페 및 온천 휴식",
       "reservation": ""
+    },
+    {
+      "id": "item-1798612491249",
+      "dayId": "day-4",
+      "timeRange": "16:00 ~ 17:45",
+      "title": "빵 스톡",
+      "category": "food",
+      "lat": 33.59165,
+      "lng": 130.40404,
+      "memo": "",
+      "reservation": "",
+      "showPhoto": true
+    },
+    {
+      "id": "item-407",
+      "dayId": "day-4",
+      "timeRange": "18:00 ~ 20:00",
+      "title": "[저녁] 토노가와 후쿠오카 텐진점",
+      "category": "food",
+      "lat": 33.59296,
+      "lng": 130.39687,
+      "memo": "철판 오코노미야키 · 야키소바",
+      "reservation": "18:00 (5인) · 전화 예약 +81 92-715-6554 (16:30~17:45 통화 권장)"
     },
     {
       "id": "item-408",
