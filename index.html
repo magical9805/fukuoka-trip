@@ -152,49 +152,51 @@
       border-radius: inherit;
     }
     .version-badge {
-      position: absolute;
-      bottom: calc(100% + 5px);
-      left: 6px;
-      font-size: 10px;
+      position: fixed;
+      bottom: 24px;
+      left: 432px;
+      font-size: 10.5px;
       font-weight: 700;
-      color: rgba(31, 36, 33, 0.58);
-      background: rgba(255, 255, 255, 0.58);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      padding: 2px 7px;
+      color: rgba(31, 36, 33, 0.68);
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding: 3px 9px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.10);
       pointer-events: none;
       user-select: none;
       letter-spacing: 0.02em;
-      z-index: 25;
+      z-index: 35;
     }
 
-    /* Floating Prev / Next Stop Stepper (Top-Right Above Bottom Floating Card) */
+    /* Floating Prev / Next Stop Stepper (Desktop Bottom-Left of Map / Mobile Above Sheet) */
     .floating-stop-nav {
-      position: absolute;
-      bottom: calc(100% + 6px);
-      right: 4px;
+      position: fixed;
+      bottom: 20px;
+      left: 498px;
+      right: auto;
       display: inline-flex;
       align-items: center;
-      gap: 2px;
-      padding: 2px 4px;
+      gap: 3px;
+      padding: 4px 7px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.88);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.9);
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
-      z-index: 28;
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.16);
+      z-index: 38;
     }
     .stop-nav-btn {
-      width: 24px;
-      height: 24px;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
       border: none;
       background: transparent;
       color: var(--text-primary);
-      font-size: 15px;
+      font-size: 17px;
       font-weight: 800;
       line-height: 1;
       display: inline-flex;
@@ -206,11 +208,11 @@
     .stop-nav-btn:hover { background: var(--bg-subtle); }
     .stop-nav-btn:active { transform: scale(0.92); }
     .stop-nav-label {
-      font-size: 10.5px;
+      font-size: 11.5px;
       font-weight: 800;
       color: var(--text-secondary);
-      padding: 0 3px;
-      min-width: 28px;
+      padding: 0 5px;
+      min-width: 34px;
       text-align: center;
       user-select: none;
     }
@@ -241,25 +243,23 @@
     /* Sheet Top Row (Day Strip + Compact Prep Button) */
     .sheet-header-row {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       gap: 6px;
-      padding: 4px 10px 7px;
+      padding: 8px 10px 8px;
       background: rgba(255, 255, 255, 0.72);
       border-bottom: 1px solid rgba(230, 224, 214, 0.75);
       flex-shrink: 0;
     }
 
-    /* Day Strip */
+    /* Day Strip (Wraps cleanly on desktop so all days are visible) */
     .day-strip {
       flex: 1;
       min-width: 0;
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 5px;
-      overflow-x: auto;
-      scrollbar-width: none;
     }
-    .day-strip::-webkit-scrollbar { display: none; }
 
     .prep-mini-btn {
       display: inline-flex;
@@ -1561,6 +1561,27 @@
 
     /* Mobile & Narrow Side-Pane Unified Floating Bottom Sheet */
     @media (max-width: 900px) {
+      .version-badge {
+        position: absolute;
+        bottom: calc(100% + 5px);
+        left: 6px;
+        padding: 2px 7px;
+        font-size: 10px;
+      }
+      .floating-stop-nav {
+        position: absolute;
+        bottom: calc(100% + 6px);
+        left: auto;
+        right: 4px;
+        padding: 2px 4px;
+        gap: 2px;
+      }
+      .stop-nav-btn { width: 24px; height: 24px; font-size: 15px; }
+      .stop-nav-label { font-size: 10.5px; padding: 0 3px; min-width: 28px; }
+      .sheet-header-row { align-items: center; padding: 4px 10px 7px; }
+      .day-strip { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+      .day-strip::-webkit-scrollbar { display: none; }
+
       .map-controls-overlay {
         left: 10px;
         right: 10px;
@@ -1939,7 +1960,7 @@
         etc:       { label: '기타', icon: '📌', bg: '#F3F4F6', fg: '#374151' }
       };
 
-      const APP_VERSION = 'v1.12.1';
+      const APP_VERSION = 'v1.12.2';
       const CHECK_STORAGE_KEY = 'fukuoka_beppu_2027_checks_v2';
       const ENGINE_STORAGE_KEY = 'fukuoka_beppu_2027_engine_v2';
       const SETTINGS_STORAGE_KEY = 'fukuoka_beppu_2027_settings_v1';
@@ -2138,7 +2159,7 @@
               <button type="button" class="map-pill-btn" id="btn-fit-bounds">🗺️ 전체</button>
               <button type="button" class="map-pill-btn" id="btn-my-location">📍 내 위치</button>
               <button type="button" class="map-pill-btn" id="btn-open-directions">🧭 길찾기</button>
-              <a class="map-pill-btn" href="./template.html" id="btn-open-guidebook">📖 계획표</a>
+              <a class="map-pill-btn" href="./template.html" id="btn-open-guidebook">🗓️ 계획표</a>
               <button type="button" class="map-pill-btn" id="btn-clear-route" style="display:none;border-color:var(--accent);color:var(--accent)">✕ 경로</button>
             </div>
             <button type="button" class="map-pill-btn icon-only" id="btn-map-engine" title="설정">⚙️</button>
@@ -3153,11 +3174,17 @@
             gMap.panTo({ lat: item.lat, lng: item.lng });
             if (gMap.getZoom() < targetZoom) gMap.setZoom(targetZoom);
           }
+          if (window.innerWidth > 900) {
+            gMap.panBy(-200, -25);
+          }
         } else if (lMap) {
           if (instant) {
             lMap.setView([item.lat, item.lng], targetZoom, { animate: false });
           } else {
             lMap.flyTo([item.lat, item.lng], Math.max(lMap.getZoom(), targetZoom), { duration: 0.28 });
+          }
+          if (window.innerWidth > 900) {
+            setTimeout(() => lMap.panBy([-200, -25], { animate: !instant }), instant ? 0 : 290);
           }
         }
       }
