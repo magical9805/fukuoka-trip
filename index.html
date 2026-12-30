@@ -955,7 +955,7 @@
       z-index: 10;
       pointer-events: auto;
       user-select: none;
-      transition: transform 0.16s ease-out;
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .liquid-pin-anchor.is-detail {
       z-index: 950 !important;
@@ -975,20 +975,23 @@
       position: relative;
       display: inline-flex;
       flex-direction: column;
-      background: rgba(255, 255, 255, 0.72);
-      backdrop-filter: blur(18px) saturate(185%);
-      -webkit-backdrop-filter: blur(18px) saturate(185%);
-      border: 1px solid rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.52);
+      backdrop-filter: blur(3px) saturate(115%);
+      -webkit-backdrop-filter: blur(3px) saturate(115%);
+      border: 1px solid rgba(255, 255, 255, 0.78);
       box-shadow:
         0 8px 24px rgba(15, 23, 42, 0.16),
         inset 0 1px 0 rgba(255, 255, 255, 0.92),
         inset 0 -1px 0 rgba(255, 255, 255, 0.35);
       color: var(--text-primary);
       font-family: 'Noto Sans KR', 'Pretendard', sans-serif;
-      transition: border-radius 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-                  padding 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+      transition: border-radius 0.25s cubic-bezier(0.7, 0, 0.25, 1),
+                  padding 0.25s cubic-bezier(0.7, 0, 0.25, 1),
+                  min-width 0.25s cubic-bezier(0.7, 0, 0.25, 1),
+                  max-width 0.25s cubic-bezier(0.7, 0, 0.25, 1),
+                  background-color 0.20s ease,
                   box-shadow 0.22s ease,
-                  transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+                  transform 0.22s cubic-bezier(0.7, 0, 0.25, 1);
       cursor: pointer;
     }
     .liquid-pin::after {
@@ -1000,51 +1003,95 @@
       height: 0;
       border-left: 6px solid transparent;
       border-right: 6px solid transparent;
-      border-top: 6px solid rgba(255, 255, 255, 0.86);
+      border-top: 6px solid rgba(255, 255, 255, 0.62);
       transform: translateX(-50%);
       filter: drop-shadow(0 2px 2px rgba(15, 23, 42, 0.14));
       pointer-events: none;
+      transition: opacity 0.45s ease;
+      opacity: 1;
     }
 
     /* State 1: Collapsed (clean circular number badge, no overlapping tail) */
     .liquid-pin.state-collapsed {
       padding: 2.5px;
       border-radius: 999px;
+      min-width: 27px;
+      max-width: 36px;
       box-shadow: 0 3px 10px rgba(15, 23, 42, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.95);
     }
     .liquid-pin.state-collapsed::after {
-      display: none;
+      opacity: 0;
     }
     .liquid-pin.state-collapsed:hover {
       transform: scale(1.1);
     }
-    .liquid-pin.state-collapsed .lp-pill-title,
-    .liquid-pin.state-collapsed .lp-close,
+    .liquid-pin.state-collapsed .lp-head {
+      gap: 0;
+      margin-bottom: 0;
+    }
+    .liquid-pin.state-collapsed .lp-pill-title {
+      max-width: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .liquid-pin.state-collapsed .lp-close {
+      width: 0;
+      max-width: 0;
+      opacity: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
     .liquid-pin.state-collapsed .lp-detail {
-      display: none;
+      max-height: 0;
+      max-width: 0;
+      opacity: 0;
+      overflow: hidden;
+      pointer-events: none;
+      transform: translateY(-4px) scale(0.95);
+      transition: max-height 0.25s cubic-bezier(0.7, 0, 0.25, 1),
+                  max-width 0.25s cubic-bezier(0.7, 0, 0.25, 1),
+                  opacity 0.10s ease,
+                  transform 0.18s ease;
     }
 
     /* State 2: Selected Closed (Compact Liquid Glass Pill: Number + Title) */
     .liquid-pin.state-pill {
       padding: 3px 9px 3px 4px;
       border-radius: 999px;
+      min-width: 72px;
       max-width: 190px;
     }
     .liquid-pin.state-pill:hover {
-      background: rgba(255, 255, 255, 0.86);
+      background: rgba(255, 255, 255, 0.68);
       transform: translateY(-1px);
     }
-    .liquid-pin.state-pill .lp-close,
+    .liquid-pin.state-pill .lp-close {
+      width: 0;
+      max-width: 0;
+      opacity: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
     .liquid-pin.state-pill .lp-detail {
-      display: none;
+      max-height: 0;
+      max-width: 0;
+      opacity: 0;
+      overflow: hidden;
+      pointer-events: none;
+      transform: translateY(-4px) scale(0.95);
+      transition: max-height 0.25s cubic-bezier(0.7, 0, 0.25, 1),
+                  max-width 0.25s cubic-bezier(0.7, 0, 0.25, 1),
+                  opacity 0.10s ease,
+                  transform 0.18s ease;
     }
 
     /* State 3: Selected Detail (Liquid Glass Card) */
     .liquid-pin.state-detail {
       padding: 7px 9px;
       border-radius: 16px;
-      width: 215px;
-      background: rgba(255, 255, 255, 0.78);
+      min-width: 215px;
+      max-width: 220px;
+      background: rgba(255, 255, 255, 0.58);
       box-shadow:
         0 14px 36px rgba(15, 23, 42, 0.22),
         inset 0 1px 0 rgba(255, 255, 255, 0.95);
@@ -1056,6 +1103,8 @@
       white-space: normal;
       font-size: 12px;
       line-height: 1.3;
+      max-width: 170px;
+      opacity: 1;
     }
 
     .lp-head {
@@ -1063,6 +1112,9 @@
       align-items: center;
       gap: 5px;
       min-width: 0;
+      max-height: 34px;
+      overflow: hidden;
+      transition: gap 0.22s cubic-bezier(0.7, 0, 0.25, 1), margin-bottom 0.22s ease;
     }
     .lp-num {
       width: 22px;
@@ -1101,9 +1153,13 @@
       min-width: 0;
       flex: 1;
       line-height: 1.25;
+      max-width: 160px;
+      opacity: 1;
+      transition: max-width 0.25s cubic-bezier(0.7, 0, 0.25, 1), opacity 0.20s ease;
     }
     .lp-close {
       width: 18px;
+      max-width: 18px;
       height: 18px;
       border-radius: 50%;
       border: none;
@@ -1117,7 +1173,8 @@
       justify-content: center;
       flex-shrink: 0;
       padding: 0;
-      transition: background 0.14s, color 0.14s;
+      opacity: 1;
+      transition: width 0.20s cubic-bezier(0.7, 0, 0.25, 1), max-width 0.20s cubic-bezier(0.7, 0, 0.25, 1), opacity 0.20s ease, background 0.14s, color 0.14s;
     }
     .lp-close:hover {
       background: rgba(31, 36, 33, 0.16);
@@ -1128,6 +1185,16 @@
       display: flex;
       flex-direction: column;
       gap: 4px;
+      max-height: 230px;
+      max-width: 220px;
+      overflow: hidden;
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      transform-origin: top center;
+      transition: max-height 0.25s cubic-bezier(0.7, 0, 0.25, 1) 0s,
+                  max-width 0.25s cubic-bezier(0.7, 0, 0.25, 1) 0s,
+                  opacity 0.18s ease 0.11s,
+                  transform 0.22s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
     }
     .lp-meta-row {
       display: flex;
@@ -1163,15 +1230,15 @@
       border-top: 1px solid rgba(31, 36, 33, 0.08);
     }
     .lp-actions .popup-btn {
-      background: rgba(255, 255, 255, 0.72);
+      background: rgba(255, 255, 255, 0.58);
       border-color: rgba(31, 36, 33, 0.10);
       font-size: 9.5px;
       padding: 2.5px 5px;
     }
 
     @media (max-width: 640px) {
-      .liquid-pin.state-pill { max-width: 136px; padding: 2.5px 4px 2.5px 3px; }
-      .liquid-pin.state-detail { width: 178px; padding: 6px 7px; border-radius: 13px; }
+      .liquid-pin.state-pill { min-width: 64px; max-width: 136px; padding: 2.5px 4px 2.5px 3px; }
+      .liquid-pin.state-detail { min-width: 178px; max-width: 184px; padding: 6px 7px; border-radius: 13px; }
       .lp-num { width: 19px; height: 19px; font-size: 10px; }
       .lp-pill-title { font-size: 10px; }
       .lp-close { width: 16px; height: 16px; font-size: 9px; }
@@ -2030,7 +2097,7 @@
         etc:       { label: '기타', icon: '📌', bg: '#F3F4F6', fg: '#374151' }
       };
 
-      const APP_VERSION = 'v1.13.1';
+      const APP_VERSION = 'v1.13.14';
       const CHECK_STORAGE_KEY = 'fukuoka_beppu_2027_checks_v2';
       const ENGINE_STORAGE_KEY = 'fukuoka_beppu_2027_engine_v2';
       const SETTINGS_STORAGE_KEY = 'fukuoka_beppu_2027_settings_v1';
