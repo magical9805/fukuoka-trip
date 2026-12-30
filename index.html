@@ -868,6 +868,7 @@
     .popup-photo-track::-webkit-scrollbar { display: none; }
     .popup-photo-track img {
       flex: 0 0 100%;
+      min-width: 100%;
       width: 100%;
       height: 100%;
       object-fit: cover;
@@ -2117,7 +2118,7 @@
         etc:       { label: '기타', icon: '📌', bg: '#F3F4F6', fg: '#374151' }
       };
 
-      const APP_VERSION = 'v1.14.3';
+      const APP_VERSION = 'v1.14.4';
       const CHECK_STORAGE_KEY = 'fukuoka_beppu_2027_checks_v2';
       const ENGINE_STORAGE_KEY = 'fukuoka_beppu_2027_engine_v2';
       const SETTINGS_STORAGE_KEY = 'fukuoka_beppu_2027_settings_v1';
@@ -2941,6 +2942,9 @@
               counter.textContent = `${curIdx + 1} / ${urls.length}`;
             };
 
+            ['touchstart', 'touchmove', 'touchend', 'pointerdown', 'pointermove'].forEach(evt => {
+              photoSlot.addEventListener(evt, (e) => e.stopPropagation(), { passive: true });
+            });
             const prevBtn = document.createElement('button');
             prevBtn.type = 'button';
             prevBtn.className = 'popup-photo-nav prev';
@@ -3055,11 +3059,16 @@
           photoSlot.innerHTML = '';
           const track = document.createElement('div');
           track.className = 'popup-photo-track';
+          const BLANK_SVG = 'data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%221%22%20height%3D%221%22/%3E';
           const imgEls = urls.map((u, i) => {
             const img = document.createElement('img');
-            // Load ONLY the 1st photo immediately; load 2nd/3rd only when user clicks arrows!
-            if (i === 0) img.src = u;
-            else img.dataset.src = u;
+            // Load ONLY the 1st photo immediately; keep 1x1 placeholder for 2nd/3rd until viewed
+            if (i === 0) {
+              img.src = u;
+            } else {
+              img.src = BLANK_SVG;
+              img.dataset.src = u;
+            }
             img.alt = `${item.title} (${i + 1})`;
             img.draggable = false;
             track.appendChild(img);
@@ -3072,15 +3081,33 @@
             counter.className = 'popup-photo-counter';
             counter.textContent = `1 / ${urls.length}`;
             photoSlot.appendChild(counter);
+            const ensureLoaded = (idx) => {
+              const targetImg = imgEls[idx];
+              if (targetImg && targetImg.dataset.src) {
+                targetImg.src = targetImg.dataset.src;
+                delete targetImg.dataset.src;
+              }
+            };
             const goTo = (idx) => {
               curIdx = (idx + urls.length) % urls.length;
-              const targetImg = imgEls[curIdx];
-              if (targetImg && !targetImg.src && targetImg.dataset.src) {
-                targetImg.src = targetImg.dataset.src;
-              }
+              ensureLoaded(curIdx);
               track.scrollTo({ left: curIdx * track.clientWidth, behavior: 'smooth' });
               counter.textContent = `${curIdx + 1} / ${urls.length}`;
             };
+            track.addEventListener('scroll', () => {
+              if (!track.clientWidth) return;
+              const idx = Math.round(track.scrollLeft / track.clientWidth);
+              if (idx >= 0 && idx < urls.length) {
+                ensureLoaded(idx);
+                if (idx !== curIdx) {
+                  curIdx = idx;
+                  counter.textContent = `${curIdx + 1} / ${urls.length}`;
+                }
+              }
+            }, { passive: true });
+            ['touchstart', 'touchmove', 'touchend', 'pointerdown', 'pointermove'].forEach(evt => {
+              photoSlot.addEventListener(evt, (e) => e.stopPropagation(), { passive: true });
+            });
             const prevBtn = document.createElement('button');
             prevBtn.type = 'button';
             prevBtn.className = 'popup-photo-nav prev';
