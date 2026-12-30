@@ -125,10 +125,12 @@
       "timeRange": "13:20 ~ 14:20",
       "title": "카부토야 커피 (Kabutoya)",
       "category": "cafe",
-      "lat": 33.6005,
-      "lng": 130.405,
+      "lat": 33.59608,
+      "lng": 130.40387,
       "memo": "핸드드립 커피로 여유롭게 식후 휴식 후 14:30 전 하카타역 출발",
-      "reservation": ""
+      "reservation": "",
+      "showPhoto": true,
+      "waypoint": false
     },
     {
       "id": "item-201",
