@@ -98,11 +98,11 @@
     a.map-pill-btn { text-decoration: none; white-space: nowrap; }
 
     .map-pill-btn {
-      background: rgba(255, 255, 255, 0.90);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.85);
-      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.12);
+      background: rgba(255, 255, 255, 0.56);
+      backdrop-filter: blur(3px) saturate(115%);
+      -webkit-backdrop-filter: blur(3px) saturate(115%);
+      border: 1px solid rgba(255, 255, 255, 0.80);
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
       border-radius: 999px;
       padding: 7px 13px;
       font-size: 12.5px;
@@ -113,7 +113,7 @@
       gap: 5px;
       transition: transform 0.14s, background 0.15s;
     }
-    .map-pill-btn:hover { background: #fff; transform: translateY(-1px); }
+    .map-pill-btn:hover { background: rgba(255, 255, 255, 0.78); transform: translateY(-1px); }
     .map-pill-btn:active { transform: scale(0.97); }
     .map-pill-btn.icon-only {
       width: 34px;
@@ -132,12 +132,12 @@
       left: 14px;
       bottom: max(14px, env(safe-area-inset-bottom));
       width: 405px;
-      background: rgba(250, 248, 245, 0.93);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.56);
+      backdrop-filter: blur(3px) saturate(115%);
+      -webkit-backdrop-filter: blur(3px) saturate(115%);
+      border: 1px solid rgba(255, 255, 255, 0.80);
       border-radius: 22px;
-      box-shadow: 0 14px 40px rgba(15, 23, 42, 0.16);
+      box-shadow: 0 14px 40px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.92);
       display: flex;
       flex-direction: column;
       overflow: visible;
@@ -155,12 +155,12 @@
       width: 24px;
       height: 52px;
       border-radius: 0 12px 12px 0;
-      border: 1px solid rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.82);
       border-left: none;
-      background: rgba(255, 255, 255, 0.90);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      box-shadow: 4px 4px 16px rgba(15, 23, 42, 0.14);
+      background: rgba(255, 255, 255, 0.58);
+      backdrop-filter: blur(3px) saturate(115%);
+      -webkit-backdrop-filter: blur(3px) saturate(115%);
+      box-shadow: 4px 4px 16px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
       color: var(--text-primary);
       font-size: 16px;
       font-weight: 800;
@@ -172,7 +172,7 @@
       z-index: 36;
       transition: left 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.15s;
     }
-    .desktop-sidebar-toggle:hover { background: #FFFFFF; }
+    .desktop-sidebar-toggle:hover { background: rgba(255, 255, 255, 0.80); }
     body.desktop-folded .desktop-sidebar-toggle {
       left: 0;
     }
@@ -205,14 +205,14 @@
       left: 432px;
       font-size: 10.5px;
       font-weight: 700;
-      color: rgba(31, 36, 33, 0.68);
-      background: rgba(255, 255, 255, 0.78);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      color: rgba(31, 36, 33, 0.72);
+      background: rgba(255, 255, 255, 0.54);
+      backdrop-filter: blur(3px) saturate(115%);
+      -webkit-backdrop-filter: blur(3px) saturate(115%);
       padding: 3px 9px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.85);
-      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.80);
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.9);
       pointer-events: none;
       user-select: none;
       letter-spacing: 0.02em;
@@ -230,11 +230,11 @@
       gap: 3px;
       padding: 4px 7px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.90);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.92);
-      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.16);
+      background: rgba(255, 255, 255, 0.56);
+      backdrop-filter: blur(3px) saturate(115%);
+      -webkit-backdrop-filter: blur(3px) saturate(115%);
+      border: 1px solid rgba(255, 255, 255, 0.82);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
       z-index: 38;
     }
     .stop-nav-btn {
@@ -294,8 +294,8 @@
       align-items: flex-start;
       gap: 6px;
       padding: 8px 10px 8px;
-      background: rgba(255, 255, 255, 0.72);
-      border-bottom: 1px solid rgba(230, 224, 214, 0.75);
+      background: rgba(255, 255, 255, 0.42);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.55);
       flex-shrink: 0;
     }
 
@@ -355,12 +355,12 @@
       flex-direction: column;
       gap: 6px;
       padding: 10px 12px;
-      background: rgba(255, 253, 249, 0.96);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(230, 224, 214, 0.95);
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(5px) saturate(120%);
+      -webkit-backdrop-filter: blur(5px) saturate(120%);
+      border: 1px solid rgba(255, 255, 255, 0.85);
       border-radius: 16px;
-      box-shadow: 0 12px 32px rgba(20, 24, 22, 0.18);
+      box-shadow: 0 12px 32px rgba(20, 24, 22, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
       max-height: 260px;
       overflow-y: auto;
       z-index: 45;
@@ -590,22 +590,23 @@
     .item-card {
       flex: 1;
       min-width: 0;
-      background: var(--bg-surface);
+      background: rgba(255, 255, 255, 0.90);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
       padding: 10px 12px;
       cursor: pointer;
       transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
-      box-shadow: var(--shadow-sm);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
     }
     .item-card:hover {
+      background: rgba(255, 255, 255, 0.96);
       border-color: var(--border-strong);
       box-shadow: var(--shadow-md);
     }
     .item-card.selected {
       border-color: var(--accent);
-      background: #FFF9F7;
-      box-shadow: 0 0 0 2px rgba(217, 79, 61, 0.15);
+      background: rgba(255, 249, 247, 0.95);
+      box-shadow: 0 0 0 2px rgba(217, 79, 61, 0.16);
     }
     .item-card.done { opacity: 0.65; }
     .item-card.done .item-title {
@@ -1272,8 +1273,8 @@
 
     /* Integrated Card Footer (Inside Unified Floating Card) */
     .app-footer {
-      background: rgba(255, 255, 255, 0.82);
-      border-top: 1px solid rgba(230, 224, 214, 0.85);
+      background: rgba(255, 255, 255, 0.48);
+      border-top: 1px solid rgba(255, 255, 255, 0.60);
       padding: 6px 12px;
       display: flex;
       align-items: center;
@@ -2097,7 +2098,7 @@
         etc:       { label: '기타', icon: '📌', bg: '#F3F4F6', fg: '#374151' }
       };
 
-      const APP_VERSION = 'v1.13.14';
+      const APP_VERSION = 'v1.14.1';
       const CHECK_STORAGE_KEY = 'fukuoka_beppu_2027_checks_v2';
       const ENGINE_STORAGE_KEY = 'fukuoka_beppu_2027_engine_v2';
       const SETTINGS_STORAGE_KEY = 'fukuoka_beppu_2027_settings_v1';
