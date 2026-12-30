@@ -150,14 +150,14 @@
     .desktop-sidebar-toggle {
       position: fixed;
       top: 50%;
-      left: 427px;
+      left: 419px;
       transform: translateY(-50%);
-      width: 26px;
-      height: 54px;
+      width: 24px;
+      height: 52px;
       border-radius: 0 12px 12px 0;
       border: 1px solid rgba(255, 255, 255, 0.9);
       border-left: none;
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.90);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       box-shadow: 4px 4px 16px rgba(15, 23, 42, 0.14);
@@ -168,6 +168,7 @@
       align-items: center;
       justify-content: center;
       padding: 0;
+      outline: none;
       z-index: 36;
       transition: left 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.15s;
     }
@@ -2014,7 +2015,7 @@
         etc:       { label: '기타', icon: '📌', bg: '#F3F4F6', fg: '#374151' }
       };
 
-      const APP_VERSION = 'v1.12.7';
+      const APP_VERSION = 'v1.12.10';
       const CHECK_STORAGE_KEY = 'fukuoka_beppu_2027_checks_v2';
       const ENGINE_STORAGE_KEY = 'fukuoka_beppu_2027_engine_v2';
       const SETTINGS_STORAGE_KEY = 'fukuoka_beppu_2027_settings_v1';
@@ -2355,7 +2356,7 @@
                   <div class="form-field">
                     <label for="ed-search-query">좌표 검색 키워드 (선택 · 제목과 별도)</label>
                     <div style="display:flex;gap:6px">
-                      <input type="text" id="ed-search-query" placeholder="검색할 가게명 또는 구글맵 링크 입력" style="flex:1" />
+                      <input type="text" id="ed-search-query" placeholder="가게명 입력 (예: 빵 스톡) 또는 위도,경도" style="flex:1" />
                       <button type="button" class="btn" id="btn-ed-search-coord" style="padding:6px 9px;font-size:11.5px;flex-shrink:0">🔍 좌표 찾기</button>
                     </div>
                   </div>
@@ -4424,12 +4425,21 @@
           const rawQuery = document.getElementById('ed-search-query').value.trim() || document.getElementById('ed-title').value.trim();
           if (!rawQuery) { showToast('검색할 키워드를 입력해 주세요.'); return; }
 
-          // 1) Direct lat,lng or Google Maps URL pasted
-          const urlMatch = rawQuery.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || rawQuery.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
+          // 1) Direct lat,lng or full Google Maps URL (!3d...!4d... exact pin first, then @lat,lng)
+          const urlMatch =
+            rawQuery.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/) ||
+            rawQuery.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) ||
+            rawQuery.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
           if (urlMatch) {
             document.getElementById('ed-lat').value = Number(urlMatch[1]).toFixed(5);
             document.getElementById('ed-lng').value = Number(urlMatch[2]).toFixed(5);
             showToast('좌표를 자동으로 추출했습니다.');
+            return;
+          }
+
+          // 2) Any URL without coordinates (maps.app.goo.gl, maps?cid=..., etc.) cannot be resolved client-side
+          if (/^https?:\/\//i.test(rawQuery)) {
+            showToast('이 링크에는 좌표가 없어요. 가게 이름을 직접 입력하거나 [지도에서 찍기]를 이용해 주세요!');
             return;
           }
 
