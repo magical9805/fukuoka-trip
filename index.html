@@ -2118,7 +2118,7 @@
         etc:       { label: '기타', icon: '📌', bg: '#F3F4F6', fg: '#374151' }
       };
 
-      const APP_VERSION = 'v1.14.4';
+      const APP_VERSION = 'v1.14.5';
       const CHECK_STORAGE_KEY = 'fukuoka_beppu_2027_checks_v2';
       const ENGINE_STORAGE_KEY = 'fukuoka_beppu_2027_engine_v2';
       const SETTINGS_STORAGE_KEY = 'fukuoka_beppu_2027_settings_v1';
@@ -2133,9 +2133,11 @@
         branch: 'main',
         path: 'data.json',
         // 설정 -> [🔐 GitHub 토큰 암호화]로 생성한 문자열을 아래에 붙여넣으세요
-        encryptedToken: 'v1:MeWCc9lwW+lCiqNEk0pE4A==:pRmFmLp1X9+O98hK:o8X9s3J2VRfFGb+2qtZVUzTZo3q3Zhx7S3fXQz5ik9a/PRJToT0Wnccs0jbVvO9iozDA7tLuKIIyCp01aOINMBSU4dP6JQHj7eZ6+/p3CKuIBggKDk/njCVY9JDshNtw+3XseigkbIyH8SsMNw=='
+        encryptedToken: 'v1:MeWCc9lwW+lCiqNEk0pE4A==:pRmFmLp1X9+O98hK:o8X9s3J2VRfFGb+2qtZVUzTZo3q3Zhx7S3fXQz5ik9a/PRJToT0Wnccs0jbVvO9iozDA7tLuKIIyCp01aOINMBSU4dP6JQHj7eZ6+/p3CKuIBggKDk/njCVY9JDshNtw+3XseigkbIyH8SsMNw==',
+        refreshEncryptedToken: 'v1:QI3qj6408/YVYzFY/48tzg==:ZH/77+qRfg/DNl47:3sn13GGwRtEXbWaMnIhvjGYuSAQ/i5Gq9YqMls6S3xQMZOXbDQC1KnMzaaNuBtcDWHu0435p28ovJNJXXZ694yfJHtZLxD8MtA7t1OdHdh9hFFzlFW4+a0wS/2Zz7e/WFtUaUBtCekvJkIIAXA=='
       };
       let unlockedGithubToken = '';
+      let unlockedRefreshToken = '';
 
       let trip = null;
       let checkedSet = new Set();
@@ -2529,12 +2531,12 @@
           <div class="modal-backdrop" id="auth-modal">
             <div class="modal-dialog" style="max-width:360px" role="dialog" aria-modal="true">
               <div class="modal-header">
-                <h2 class="modal-title">🔒 편집 비밀번호 확인</h2>
+                <h2 class="modal-title" id="auth-modal-title">🔒 편집 비밀번호 확인</h2>
                 <button type="button" class="modal-close" id="btn-close-auth">✕</button>
               </div>
               <div class="modal-body">
                 <div class="form-field">
-                  <label for="auth-password-input">가족 편집 비밀번호</label>
+                  <label for="auth-password-input" id="auth-modal-label">가족 편집 비밀번호</label>
                   <input type="password" id="auth-password-input" placeholder="비밀번호 입력" autocomplete="current-password" />
                 </div>
                 <div id="auth-error-msg" style="display:none;font-size:12px;color:#B91C1C;font-weight:700"></div>
@@ -4421,12 +4423,25 @@
         }
 
         let authSuccessCallback = null;
-        function requestEditorAuth(onSuccess) {
-          if (!GITHUB_SYNC.encryptedToken || unlockedGithubToken) {
-            onSuccess();
-            return;
+        let authMode = 'edit'; // 'edit' | 'refresh'
+        function requestEditorAuth(onSuccess, mode = 'edit') {
+          authMode = mode;
+          if (mode === 'refresh') {
+            if (unlockedRefreshToken || unlockedGithubToken || !GITHUB_SYNC.refreshEncryptedToken) {
+              onSuccess();
+              return;
+            }
+          } else {
+            if (!GITHUB_SYNC.encryptedToken || unlockedGithubToken) {
+              onSuccess();
+              return;
+            }
           }
           authSuccessCallback = onSuccess;
+          document.getElementById('auth-modal-title').textContent =
+            mode === 'refresh' ? '🔄 새로고침 비밀번호 확인' : '🔒 편집 비밀번호 확인';
+          document.getElementById('auth-modal-label').textContent =
+            mode === 'refresh' ? '새로고침 비밀번호' : '편집 비밀번호';
           document.getElementById('auth-password-input').value = '';
           const errEl = document.getElementById('auth-error-msg');
           errEl.style.display = 'none';
@@ -4444,9 +4459,15 @@
             return;
           }
           try {
-            unlockedGithubToken = await decryptTokenWithPassword(GITHUB_SYNC.encryptedToken, pw);
-            document.getElementById('auth-modal').classList.remove('open');
-            showToast('🔓 편집 잠금이 해제되었습니다.');
+            if (authMode === 'refresh') {
+              const targetBlob = GITHUB_SYNC.refreshEncryptedToken || GITHUB_SYNC.encryptedToken;
+              unlockedRefreshToken = await decryptTokenWithPassword(targetBlob, pw);
+              document.getElementById('auth-modal').classList.remove('open');
+            } else {
+              unlockedGithubToken = await decryptTokenWithPassword(GITHUB_SYNC.encryptedToken, pw);
+              document.getElementById('auth-modal').classList.remove('open');
+              showToast('🔓 편집 잠금이 해제되었습니다.');
+            }
             const cb = authSuccessCallback;
             authSuccessCallback = null;
             if (cb) cb();
@@ -4567,11 +4588,12 @@
             let latest = null;
             // If running online with unlocked GitHub token, fetch instant 0-second latest data.json from GitHub API
             const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.protocol === 'file:';
-            if (!isLocal && unlockedGithubToken) {
+            const readToken = unlockedRefreshToken || unlockedGithubToken;
+            if (!isLocal && readToken) {
               try {
                 const apiUrl = `https://api.github.com/repos/${GITHUB_SYNC.owner}/${GITHUB_SYNC.repo}/contents/${GITHUB_SYNC.path}?ref=${encodeURIComponent(GITHUB_SYNC.branch)}&t=${Date.now()}`;
                 const res = await fetch(apiUrl, {
-                  headers: { 'Authorization': 'Bearer ' + unlockedGithubToken, 'Accept': 'application/vnd.github+json' },
+                  headers: { 'Authorization': 'Bearer ' + readToken, 'Accept': 'application/vnd.github+json' },
                   cache: 'no-store'
                 });
                 if (res.ok) {
@@ -4599,7 +4621,7 @@
         }
 
         document.getElementById('btn-refresh-trip').addEventListener('click', () => {
-          requestEditorAuth(refreshTripFromRemote);
+          requestEditorAuth(refreshTripFromRemote, 'refresh');
         });
 
         document.getElementById('btn-open-editor').addEventListener('click', () => {
