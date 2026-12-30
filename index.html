@@ -1960,7 +1960,7 @@
         etc:       { label: '기타', icon: '📌', bg: '#F3F4F6', fg: '#374151' }
       };
 
-      const APP_VERSION = 'v1.12.3';
+      const APP_VERSION = 'v1.12.4';
       const CHECK_STORAGE_KEY = 'fukuoka_beppu_2027_checks_v2';
       const ENGINE_STORAGE_KEY = 'fukuoka_beppu_2027_engine_v2';
       const SETTINGS_STORAGE_KEY = 'fukuoka_beppu_2027_settings_v1';
@@ -2319,8 +2319,14 @@
                       <input type="number" step="0.0001" id="ed-lng" placeholder="130.4100" />
                     </div>
                   </div>
-                  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
-                    <button type="button" class="btn" id="btn-ed-pick-map" style="padding:5px 9px;font-size:11.5px">📍 지도에서 찍기</button>
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                      <button type="button" class="btn" id="btn-ed-pick-map" style="padding:5px 9px;font-size:11.5px">📍 지도에서 찍기</button>
+                      <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--text-primary);cursor:pointer">
+                        <input type="checkbox" id="ed-show-photo" checked style="width:15px;height:15px;accent-color:var(--accent)" />
+                        <span>🖼️ 핀 사진 표시</span>
+                      </label>
+                    </div>
                     <button type="button" class="btn btn-primary" id="btn-editor-form-apply">항목 반영</button>
                   </div>
                 </div>
@@ -2824,6 +2830,11 @@
         const gmapsLink = pinEl.querySelector('[data-lp-gmaps]');
         const dirLink = pinEl.querySelector('[data-lp-dir]');
         if (!photoSlot) return;
+
+        if (item.showPhoto === false) {
+          photoSlot.classList.add('empty');
+          return;
+        }
 
         const applyData = (data) => {
           if (data) {
@@ -4073,6 +4084,7 @@
           const fallbackLng = editorDayId === 'day-2' ? 131.5003 : 130.4207;
           document.getElementById('ed-lat').value = item ? item.lat : fallbackLat;
           document.getElementById('ed-lng').value = item ? item.lng : fallbackLng;
+          document.getElementById('ed-show-photo').checked = item ? (item.showPhoto !== false) : true;
           document.getElementById('editor-form').classList.add('open');
         }
 
@@ -4428,8 +4440,10 @@
             lat: Number.isFinite(lat) ? lat : 33.5897,
             lng: Number.isFinite(lng) ? lng : 130.4207,
             memo: document.getElementById('ed-memo').value.trim(),
-            reservation: document.getElementById('ed-resv').value.trim()
+            reservation: document.getElementById('ed-resv').value.trim(),
+            showPhoto: document.getElementById('ed-show-photo').checked
           };
+          placePhotoCache.delete(payload.id);
           if (editingItemId === '__new__') {
             editorDraft.items.push(payload);
           } else {
