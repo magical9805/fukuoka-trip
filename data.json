@@ -472,10 +472,11 @@
       "timeRange": "15:30 ~",
       "title": "스기노이 호텔 복귀 및 온천 휴식",
       "category": "stay",
-      "lat": 33.2831,
-      "lng": 131.4757,
+      "lat": 33.28631,
+      "lng": 131.4705,
       "memo": "온천 입구에서 택시 2대(약 10~15분) 복귀, 타나유 노천탕 및 아쿠아가든 이용",
-      "reservation": ""
+      "reservation": "",
+      "showPhoto": true
     }
   ]
 }
