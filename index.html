@@ -141,7 +141,54 @@
       display: flex;
       flex-direction: column;
       overflow: visible;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
       z-index: 30;
+    }
+    .sidebar.desktop-folded {
+      transform: translateX(calc(-100% - 14px));
+    }
+    .desktop-sidebar-toggle {
+      position: fixed;
+      top: 50%;
+      left: 427px;
+      transform: translateY(-50%);
+      width: 26px;
+      height: 54px;
+      border-radius: 0 12px 12px 0;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-left: none;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 4px 4px 16px rgba(15, 23, 42, 0.14);
+      color: var(--text-primary);
+      font-size: 16px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      z-index: 36;
+      transition: left 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.15s;
+    }
+    .desktop-sidebar-toggle:hover { background: #FFFFFF; }
+    body.desktop-folded .desktop-sidebar-toggle {
+      left: 0;
+    }
+    .map-controls-overlay {
+      transition: left 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    body.desktop-folded .map-controls-overlay {
+      left: 14px;
+    }
+    .version-badge, .floating-stop-nav {
+      transition: left 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    body.desktop-folded .version-badge {
+      left: 419px;
+    }
+    body.desktop-folded .floating-stop-nav {
+      left: 486px;
     }
     .sidebar-surface {
       height: 100%;
@@ -946,20 +993,25 @@
       content: '';
       position: absolute;
       left: 50%;
-      bottom: -5px;
-      width: 9px;
-      height: 9px;
-      background: rgba(255, 255, 255, 0.76);
-      border-right: 1px solid rgba(255, 255, 255, 0.85);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.85);
-      transform: translateX(-50%) rotate(45deg);
+      bottom: -6px;
+      width: 0;
+      height: 0;
+      border-left: 6px solid transparent;
+      border-right: 6px solid transparent;
+      border-top: 6px solid rgba(255, 255, 255, 0.86);
+      transform: translateX(-50%);
+      filter: drop-shadow(0 2px 2px rgba(15, 23, 42, 0.14));
       pointer-events: none;
     }
 
-    /* State 1: Collapsed (number badge only) */
+    /* State 1: Collapsed (clean circular number badge, no overlapping tail) */
     .liquid-pin.state-collapsed {
-      padding: 3px;
+      padding: 2.5px;
       border-radius: 999px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+    .liquid-pin.state-collapsed::after {
+      display: none;
     }
     .liquid-pin.state-collapsed:hover {
       transform: scale(1.1);
@@ -1561,6 +1613,8 @@
 
     /* Mobile & Narrow Side-Pane Unified Floating Bottom Sheet */
     @media (max-width: 900px) {
+      .desktop-sidebar-toggle { display: none !important; }
+      .sidebar.desktop-folded { transform: none; }
       .version-badge {
         position: absolute;
         bottom: calc(100% + 5px);
@@ -1960,7 +2014,7 @@
         etc:       { label: '기타', icon: '📌', bg: '#F3F4F6', fg: '#374151' }
       };
 
-      const APP_VERSION = 'v1.12.5';
+      const APP_VERSION = 'v1.12.7';
       const CHECK_STORAGE_KEY = 'fukuoka_beppu_2027_checks_v2';
       const ENGINE_STORAGE_KEY = 'fukuoka_beppu_2027_engine_v2';
       const SETTINGS_STORAGE_KEY = 'fukuoka_beppu_2027_settings_v1';
@@ -1988,6 +2042,7 @@
         pinDetailClosed: false,
         prepOpen: false,
         timelineFolded: false,
+        desktopFolded: false,
         collapsedDayIds: new Set(),
         mapEngine: 'google', // 'google' | 'free'
         dirMode: 'transit',
@@ -2167,6 +2222,7 @@
             <button type="button" class="map-pill-btn icon-only" id="btn-map-engine" title="설정">⚙️</button>
           </div>
 
+          <button type="button" class="desktop-sidebar-toggle" id="btn-desktop-toggle" title="일정 창 접기" aria-label="일정 창 접기">‹</button>
           <aside class="sidebar" id="sidebar">
             <div class="version-badge" id="version-badge">${APP_VERSION}</div>
             <div class="floating-stop-nav" id="floating-stop-nav" aria-label="일정 이동">
@@ -3117,9 +3173,10 @@
         if (fitAfter && countTotal > 0) {
           const isNarrow = window.innerWidth <= 900;
           const isPhone = window.innerWidth <= 640;
+          const desktopLeftPad = ui.desktopFolded ? 44 : 440;
           const pad = isNarrow
             ? { top: 56, right: 24, bottom: Math.round(window.innerHeight * 0.36), left: 24 }
-            : { top: 64, right: 44, bottom: 44, left: 440 };
+            : { top: 64, right: 44, bottom: 44, left: desktopLeftPad };
           gMap.fitBounds(bounds, pad);
           const maxZ = isPhone ? 14 : 15;
           google.maps.event.addListenerOnce(gMap, 'idle', () => {
@@ -3189,8 +3246,9 @@
         if (fitAfter && coords.length > 0) {
           const isNarrow = window.innerWidth <= 900;
           const isPhone = window.innerWidth <= 640;
+          const desktopLeftPad = ui.desktopFolded ? 44 : 440;
           lMap.fitBounds(coords, {
-            paddingTopLeft: isNarrow ? [24, 56] : [440, 64],
+            paddingTopLeft: isNarrow ? [24, 56] : [desktopLeftPad, 64],
             paddingBottomRight: isNarrow ? [24, Math.round(window.innerHeight * 0.36)] : [44, 44],
             maxZoom: isPhone ? 14 : 15
           });
@@ -3225,7 +3283,7 @@
             gMap.panTo({ lat: item.lat, lng: item.lng });
             if (gMap.getZoom() < targetZoom) gMap.setZoom(targetZoom);
           }
-          if (window.innerWidth > 900) {
+          if (window.innerWidth > 900 && !ui.desktopFolded) {
             gMap.panBy(-200, -25);
           }
         } else if (lMap) {
@@ -3234,7 +3292,7 @@
           } else {
             lMap.flyTo([item.lat, item.lng], Math.max(lMap.getZoom(), targetZoom), { duration: 0.28 });
           }
-          if (window.innerWidth > 900) {
+          if (window.innerWidth > 900 && !ui.desktopFolded) {
             setTimeout(() => lMap.panBy([-200, -25], { animate: !instant }), instant ? 0 : 290);
           }
         }
@@ -3899,6 +3957,19 @@
       // Global Events & Bootstrap
       // =========================================================
       function bindEvents() {
+        const desktopToggleBtn = document.getElementById('btn-desktop-toggle');
+        if (desktopToggleBtn) {
+          desktopToggleBtn.addEventListener('click', () => {
+            ui.desktopFolded = !ui.desktopFolded;
+            document.body.classList.toggle('desktop-folded', ui.desktopFolded);
+            document.getElementById('sidebar').classList.toggle('desktop-folded', ui.desktopFolded);
+            desktopToggleBtn.textContent = ui.desktopFolded ? '›' : '‹';
+            const lbl = ui.desktopFolded ? '일정 창 펼치기' : '일정 창 접기';
+            desktopToggleBtn.title = lbl;
+            desktopToggleBtn.setAttribute('aria-label', lbl);
+            setTimeout(invalidateMapSize, 300);
+          });
+        }
         document.getElementById('btn-fit-bounds').addEventListener('click', () => renderMap(true));
         document.getElementById('btn-prev-stop').addEventListener('click', () => stepStop(-1));
         document.getElementById('btn-next-stop').addEventListener('click', () => stepStop(1));
