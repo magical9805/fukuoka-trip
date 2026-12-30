@@ -67,7 +67,8 @@
       "lat": 37.4838,
       "lng": 126.85146,
       "memo": "",
-      "reservation": ""
+      "reservation": "",
+      "showPhoto": false
     },
     {
       "id": "item-101",
