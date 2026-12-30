@@ -1960,12 +1960,14 @@
         etc:       { label: '기타', icon: '📌', bg: '#F3F4F6', fg: '#374151' }
       };
 
-      const APP_VERSION = 'v1.12.4';
+      const APP_VERSION = 'v1.12.5';
       const CHECK_STORAGE_KEY = 'fukuoka_beppu_2027_checks_v2';
       const ENGINE_STORAGE_KEY = 'fukuoka_beppu_2027_engine_v2';
       const SETTINGS_STORAGE_KEY = 'fukuoka_beppu_2027_settings_v1';
       const TRIP_OVERRIDE_KEY = 'fukuoka_beppu_2027_trip_override_v1';
       const NAV_STATE_KEY = 'fukuoka_beppu_nav_state_v1';
+      const PLACES_CACHE_KEY = 'fukuoka_beppu_places_cache_v1';
+      const PLACES_CACHE_TTL_MS = 14 * 24 * 60 * 60 * 1000;
 
       const GITHUB_SYNC = {
         owner: 'magical9805',
@@ -2636,6 +2638,31 @@
         return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(buildPlaceQuery(item) + ' ' + city)}&travelmode=${mode}`;
       }
 
+      function loadPlacesCache() {
+        try {
+          const raw = localStorage.getItem(PLACES_CACHE_KEY);
+          if (!raw) return;
+          const obj = JSON.parse(raw);
+          const now = Date.now();
+          for (const [k, entry] of Object.entries(obj || {})) {
+            if (entry && (!entry.ts || now - entry.ts < PLACES_CACHE_TTL_MS)) {
+              placePhotoCache.set(k, entry.val);
+            }
+          }
+        } catch (e) {}
+      }
+
+      function savePlacesCache() {
+        try {
+          const obj = {};
+          const now = Date.now();
+          for (const [k, val] of placePhotoCache.entries()) {
+            obj[k] = { val, ts: now };
+          }
+          localStorage.setItem(PLACES_CACHE_KEY, JSON.stringify(obj));
+        } catch (e) {}
+      }
+
       async function fetchPlacePhoto(item) {
         if (placePhotoCache.has(item.id)) return placePhotoCache.get(item.id);
         if (!window.google?.maps?.places?.Place?.searchByText) return null;
@@ -2643,7 +2670,8 @@
           const textQuery = buildPlaceQuery(item);
           const { places } = await google.maps.places.Place.searchByText({
             textQuery,
-            fields: ['id', 'displayName', 'photos', 'rating', 'googleMapsURI'],
+            // Pro tier (5,000 free/mo) - omits Enterprise 'rating' field to save quota
+            fields: ['id', 'displayName', 'photos', 'googleMapsURI'],
             locationBias: { center: { lat: item.lat, lng: item.lng }, radius: 600 },
             maxResultCount: 1,
             language: 'ko'
@@ -2651,22 +2679,24 @@
           const place = places && places[0];
           if (place) {
             const urls = (place.photos && place.photos.length > 0)
-              ? place.photos.slice(0, 10).map(p => p.getURI({ maxWidth: 480 }))
+              ? place.photos.slice(0, 3).map(p => p.getURI({ maxWidth: 480 }))
               : [];
             const result = {
               urls,
-              rating: typeof place.rating === 'number' ? place.rating : null,
+              rating: null,
               placeId: place.id || null,
               displayName: place.displayName || null,
               googleMapsURI: place.googleMapsURI || null
             };
             placePhotoCache.set(item.id, result);
+            savePlacesCache();
             return result;
           }
         } catch (err) {
           // Silently fall back to name-based Google Maps URL if Places API is unavailable
         }
         placePhotoCache.set(item.id, null);
+        savePlacesCache();
         return null;
       }
 
@@ -2854,13 +2884,15 @@
           photoSlot.innerHTML = '';
           const track = document.createElement('div');
           track.className = 'popup-photo-track';
-          urls.forEach((u, i) => {
+          const imgEls = urls.map((u, i) => {
             const img = document.createElement('img');
-            img.src = u;
+            // Load ONLY the 1st photo immediately; load 2nd/3rd only when user clicks arrows!
+            if (i === 0) img.src = u;
+            else img.dataset.src = u;
             img.alt = `${item.title} (${i + 1})`;
-            img.loading = i === 0 ? 'eager' : 'lazy';
             img.draggable = false;
             track.appendChild(img);
+            return img;
           });
           photoSlot.appendChild(track);
           if (urls.length > 1) {
@@ -2871,6 +2903,10 @@
             photoSlot.appendChild(counter);
             const goTo = (idx) => {
               curIdx = (idx + urls.length) % urls.length;
+              const targetImg = imgEls[curIdx];
+              if (targetImg && !targetImg.src && targetImg.dataset.src) {
+                targetImg.src = targetImg.dataset.src;
+              }
               track.scrollTo({ left: curIdx * track.clientWidth, behavior: 'smooth' });
               counter.textContent = `${curIdx + 1} / ${urls.length}`;
             };
@@ -4444,6 +4480,7 @@
             showPhoto: document.getElementById('ed-show-photo').checked
           };
           placePhotoCache.delete(payload.id);
+          savePlacesCache();
           if (editingItemId === '__new__') {
             editorDraft.items.push(payload);
           } else {
@@ -4570,6 +4607,7 @@
       document.addEventListener('DOMContentLoaded', async () => {
         trip = await loadTripData();
         loadChecks();
+        loadPlacesCache();
         restoreNavState();
         mountShell();
         applyDefaultSheetSize();
