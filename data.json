@@ -83,37 +83,41 @@
     {
       "id": "item-103",
       "dayId": "day-1",
-      "timeRange": "10:45 ~ 12:00",
+      "timeRange": "10:45 ~ 11:30",
       "title": "초콜릿 샵 본점",
       "category": "shopping",
       "lat": 33.5971,
       "lng": 130.408,
       "memo": "택시 2대(또는 지하철)로 나카스 이동, 온천용 물품 위주 가벼운 쇼핑",
       "reservation": "",
-      "showPhoto": true
+      "showPhoto": true,
+      "waypoint": false
     },
     {
       "id": "item-1798613507231",
       "dayId": "day-1",
-      "timeRange": "10:45 ~ 12:00",
+      "timeRange": "10:45 ~ 11:30",
       "title": "돈키호테 나카스점",
       "category": "shopping",
       "lat": 33.59399,
       "lng": 130.40585,
       "memo": "",
       "reservation": "",
-      "showPhoto": true
+      "showPhoto": true,
+      "waypoint": false
     },
     {
       "id": "item-104",
       "dayId": "day-1",
-      "timeRange": "12:00 ~ 13:15",
+      "timeRange": "11:30 ~ 13:15",
       "title": "[점심] 히츠마부시 빈쵸 나카스점",
       "category": "food",
       "lat": 33.5956,
       "lng": 130.4062,
       "memo": "하카타자 니시긴 빌딩 1층 (11:30~12:30 사이 탄력 이용)",
-      "reservation": "12:00 (5인) · 공식 온라인 사전 예약 필수"
+      "reservation": "12:00 (5인) · 공식 온라인 사전 예약 필수",
+      "showPhoto": true,
+      "waypoint": false
     },
     {
       "id": "item-105",
