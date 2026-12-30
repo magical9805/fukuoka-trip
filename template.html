@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>후쿠오카 &amp; 벳푸 4박 5일 여행 가이드북</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    @page { size: 719pt 959pt; margin: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    :root {
+      --sky: #8CC7CF; --coral: #FD8C82; --mint: #B9E2D4; --pink: #FEBDD4; --yellow: #FDE293;
+      --ink: #2E343B; --ink-soft: #4E5761; --ink-muted: #7B848E; --card-bg: #FFFFFF; --frame-pad: 16.5pt;
+    }
+    html, body { width: 100%; background: #E9ECEF; font-family: 'Gowun Dodum', 'Noto Sans KR', 'Malgun Gothic', sans-serif; color: var(--ink); line-height: 1.48; }
+    @media screen {
+      body { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 18px 0 36px; }
+      .page { box-shadow: 0 10px 30px rgba(0,0,0,0.12); border-radius: 10px; max-width: 100vw; }
+    }
+    .back-to-map {
+      position: fixed;
+      top: 14px;
+      right: 16px;
+      z-index: 999;
+      background: rgba(255, 255, 255, 0.94);
+      color: #1F2421;
+      text-decoration: none;
+      font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 999px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.16);
+      border: 1px solid rgba(0,0,0,0.06);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .back-to-map:hover { background: #FFFFFF; transform: translateY(-1px); }
+    .stop-focused {
+      background: var(--tint);
+      border-radius: 10pt;
+      padding: 6pt 8pt;
+      margin: -6pt -8pt;
+      box-shadow: 0 0 0 2pt var(--accent);
+      transition: background 0.3s, box-shadow 0.3s;
+    }
+    @media print {
+      html, body { width: 719pt; background: transparent; padding: 0; gap: 0; display: block; }
+      .back-to-map { display: none !important; }
+      .page { box-shadow: none; border-radius: 0; }
+      .stop-focused { background: transparent; padding: 0; margin: 0; box-shadow: none; }
+    }
+    .page { width: 719pt; height: 959pt; padding: var(--frame-pad); position: relative; overflow: hidden; page-break-after: always; break-after: page; display: flex; flex-direction: column; }
+    .page:last-child { page-break-after: auto; break-after: auto; }
+    .theme-sky    { background-color: var(--sky);    --accent: #5FA6B0; --tint: #EFF7F8; --pill-bg: #E3F3F5; --pill-ink: #346B73; }
+    .theme-coral  { background-color: var(--coral);  --accent: #E86D63; --tint: #FFF3F2; --pill-bg: #FFE7E4; --pill-ink: #B3433A; }
+    .theme-mint   { background-color: var(--mint);   --accent: #5BA892; --tint: #F1FAF7; --pill-bg: #E0F5EE; --pill-ink: #2E6F5C; }
+    .theme-pink   { background-color: var(--pink);   --accent: #E1799E; --tint: #FFF3F7; --pill-bg: #FFE5EE; --pill-ink: #A14063; }
+    .theme-yellow { background-color: var(--yellow); --accent: #D6A12E; --tint: #FFFBF0; --pill-bg: #FEF3D1; --pill-ink: #8C6310; }
+    .card { flex: 1; background: var(--card-bg); border-radius: 18pt; padding: 26pt 30pt 24pt; display: flex; flex-direction: column; overflow: hidden; }
+    .page-header { text-align: center; margin-bottom: 15pt; flex-shrink: 0; }
+    .day-chip { display: inline-block; font-family: 'Nunito', 'Gowun Dodum', sans-serif; font-size: 12.5pt; font-weight: 700; letter-spacing: 0.08em; color: var(--pill-ink); background: var(--pill-bg); padding: 4pt 14pt; border-radius: 999pt; margin-bottom: 7pt; }
+    .page-title { font-family: 'Jua', 'Gowun Dodum', 'Noto Sans KR', sans-serif; font-size: 30pt; font-weight: 400; color: var(--ink); letter-spacing: -0.01em; line-height: 1.2; }
+    .title-bar { width: 48pt; height: 3.5pt; border-radius: 99pt; background: var(--accent); opacity: 0.55; margin: 8pt auto 0; }
+    .schedule { display: flex; flex-direction: column; gap: 11pt; margin-bottom: 15pt; flex-shrink: 0; }
+    .schedule.compact { gap: 8pt; margin-bottom: 12pt; }
+    .stop { display: flex; flex-direction: column; gap: 2.5pt; }
+    .stop-head { display: flex; align-items: baseline; gap: 8pt; flex-wrap: wrap; }
+    .time-badge { font-family: 'Nunito', 'Gowun Dodum', sans-serif; font-size: 12.2pt; font-weight: 800; color: var(--pill-ink); background: var(--pill-bg); padding: 2.5pt 9.5pt; border-radius: 7pt; flex-shrink: 0; }
+    .stop-title { font-size: 15.8pt; font-weight: 700; color: var(--ink); letter-spacing: -0.01em; }
+    .tag-meal { font-size: 11pt; font-weight: 700; color: #FFFFFF; background: var(--accent); padding: 2pt 7pt; border-radius: 5pt; vertical-align: 1pt; margin-right: 4pt; }
+    .tag-resv { font-size: 11pt; font-weight: 700; color: #B9382C; background: #FDEAE8; padding: 2pt 7.5pt; border-radius: 5pt; }
+    .stop-note { font-size: 13pt; color: var(--ink-soft); padding-left: 4pt; line-height: 1.44; }
+    .media-area { flex: 1; display: grid; gap: 11pt; min-height: 0; }
+    .grid-2-rows { grid-template-columns: 1fr; grid-template-rows: 1fr 1.12fr; }
+    .grid-top-wide-2 { grid-template-columns: 1fr 1fr; grid-template-rows: 1.08fr 1fr; }
+    .grid-top-wide-2 .slot:first-child { grid-column: 1 / -1; }
+    .grid-2-bottom-wide { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1.08fr; }
+    .grid-2-bottom-wide .slot:last-child { grid-column: 1 / -1; }
+    .grid-2x2 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+    .grid-left-tall-2 { grid-template-columns: 1.15fr 1fr; grid-template-rows: 1fr 1fr; }
+    .grid-left-tall-2 .slot:first-child { grid-row: 1 / -1; }
+    .slot { position: relative; border-radius: 14pt; overflow: hidden; background: var(--tint); display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 0; }
+    .slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .slot .img-caption { position: absolute; left: 10pt; bottom: 10pt; background: rgba(255,255,255,0.88); color: var(--ink); font-size: 11pt; font-weight: 700; padding: 3.5pt 10pt; border-radius: 999pt; }
+    .slot-empty-inner { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6pt; padding: 12pt; text-align: center; }
+    .slot-title { font-size: 13.5pt; font-weight: 700; color: var(--pill-ink); }
+    .slot-file { font-family: 'Nunito', monospace; font-size: 11pt; font-weight: 700; color: var(--ink-muted); background: rgba(255,255,255,0.85); padding: 3pt 10pt; border-radius: 999pt; }
+    .page-cover { padding: 0; background: var(--sky); }
+    .cover-wrap { position: relative; width: 100%; height: 100%; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; background: linear-gradient(165deg, #9DD1D8 0%, #7BBBC4 48%, #5D9EA8 100%); }
+    .cover-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .cover-scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(28,45,52,0.10) 0%, rgba(28,45,52,0.08) 45%, rgba(24,42,48,0.62) 100%); }
+    .cover-asset-tag { position: absolute; top: 24pt; right: 24pt; font-family: 'Nunito', monospace; font-size: 11pt; font-weight: 700; color: rgba(255,255,255,0.9); background: rgba(255,255,255,0.2); padding: 5pt 12pt; border-radius: 999pt; z-index: 2; }
+    .cover-content { position: relative; z-index: 2; padding: 0 46pt 62pt; color: #FFFFFF; }
+    .cover-kicker { font-size: 14.5pt; letter-spacing: 0.18em; opacity: 0.92; margin-bottom: 10pt; font-family: 'Nunito', sans-serif; font-weight: 700; }
+    .cover-title { font-family: 'Nunito', 'Jua', sans-serif; font-size: 58pt; font-weight: 800; line-height: 1.04; text-shadow: 0 4pt 18pt rgba(0,0,0,0.22); }
+    .cover-date { font-family: 'Nunito', sans-serif; font-size: 27pt; font-weight: 700; letter-spacing: 0.12em; margin-top: 14pt; }
+    .cover-meta { margin-top: 20pt; display: inline-block; font-size: 13pt; background: rgba(255,255,255,0.20); padding: 8pt 18pt; border-radius: 999pt; }
+    .info-strip { display: flex; justify-content: center; gap: 12pt; margin-bottom: 14pt; flex-wrap: wrap; }
+    .info-pill { background: var(--tint); color: var(--ink); font-size: 12pt; padding: 6pt 14pt; border-radius: 999pt; }
+    .info-pill strong { color: var(--pill-ink); }
+    .heart-list { display: flex; flex-direction: column; gap: 10pt; margin-bottom: 16pt; }
+    .heart-item { display: flex; align-items: flex-start; gap: 11pt; background: #FAFAFB; border-radius: 13pt; padding: 11pt 14pt; }
+    .heart-mark { font-size: 18pt; line-height: 1.2; flex-shrink: 0; }
+    .heart-body { flex: 1; }
+    .heart-day { font-size: 14.5pt; font-weight: 700; color: var(--ink); margin-bottom: 2pt; }
+    .heart-route { font-size: 12.2pt; color: var(--ink-soft); }
+    .stay-row { display: grid; grid-template-columns: 1fr 1fr; gap: 11pt; margin-bottom: 16pt; }
+    .stay-card { background: var(--tint); border-radius: 13pt; padding: 11pt 14pt; }
+    .stay-label { font-size: 11pt; font-weight: 700; color: var(--pill-ink); margin-bottom: 2pt; }
+    .stay-name { font-size: 13.5pt; font-weight: 700; color: var(--ink); }
+    .checklist-section { margin-top: auto; }
+    .section-subtitle { font-family: 'Jua', 'Gowun Dodum', sans-serif; font-size: 18pt; color: var(--ink); margin-bottom: 10pt; }
+    .checklist-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11pt 14pt; background: var(--tint); border-radius: 15pt; padding: 16pt 18pt; }
+    .check-item { display: flex; align-items: flex-start; gap: 7pt; font-size: 13pt; color: var(--ink); line-height: 1.38; }
+    .check-box { font-size: 14pt; color: var(--accent); line-height: 1.15; flex-shrink: 0; }
+    .memo-card { background: var(--tint); border-radius: 14pt; padding: 16pt 20pt; display: flex; flex-direction: column; justify-content: center; gap: 9pt; }
+    .memo-card-title { font-family: 'Jua', 'Gowun Dodum', sans-serif; font-size: 17pt; color: var(--pill-ink); }
+    .memo-bullets { list-style: none; display: flex; flex-direction: column; gap: 6pt; font-size: 12.8pt; color: var(--ink); }
+    .memo-bullets li::before { content: "• "; color: var(--accent); font-weight: 800; }
+    .train-banner { background: var(--pill-bg); border-radius: 13pt; padding: 10pt 15pt; margin-bottom: 11pt; display: flex; align-items: center; gap: 10pt; flex-wrap: wrap; }
+    .train-badge { background: var(--accent); color: #FFFFFF; font-size: 11pt; font-weight: 700; padding: 3pt 9pt; border-radius: 999pt; flex-shrink: 0; }
+    .train-text { font-size: 12.2pt; font-weight: 700; color: var(--pill-ink); }
+    .resv-list { display: flex; flex-direction: column; gap: 9pt; flex: 1; }
+    .resv-card { background: #F7FBFC; border-radius: 14pt; padding: 11pt 16pt; display: flex; align-items: flex-start; gap: 13pt; }
+    .resv-num { width: 30pt; height: 30pt; border-radius: 50%; background: var(--sky); color: #FFFFFF; font-family: 'Nunito', sans-serif; font-size: 14pt; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2pt; }
+    .resv-body { flex: 1; display: flex; flex-direction: column; gap: 3pt; }
+    .resv-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8pt; flex-wrap: wrap; }
+    .resv-name { font-size: 15.8pt; font-weight: 700; color: var(--ink); }
+    .resv-when { font-family: 'Nunito', 'Gowun Dodum', sans-serif; font-size: 12.2pt; font-weight: 800; color: var(--pill-ink); background: var(--pill-bg); padding: 2.5pt 10pt; border-radius: 999pt; }
+    .resv-method { font-size: 12.8pt; color: var(--ink-soft); }
+    .resv-tip { font-size: 11.8pt; font-weight: 700; color: #B9382C; }
+    .resv-check { font-size: 17pt; color: var(--accent); align-self: center; flex-shrink: 0; }
+    .shop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 13pt; margin-bottom: 16pt; }
+    .shop-card { background: #F7FBFC; border-radius: 14pt; padding: 14pt 16pt; display: flex; flex-direction: column; gap: 8pt; }
+    .shop-card-head { font-family: 'Jua', 'Gowun Dodum', sans-serif; font-size: 16.5pt; color: var(--pill-ink); display: flex; align-items: center; justify-content: space-between; gap: 6pt; }
+    .shop-badge { font-family: 'Gowun Dodum', sans-serif; font-size: 10.2pt; font-weight: 700; background: var(--pill-bg); color: var(--pill-ink); padding: 2pt 8pt; border-radius: 999pt; white-space: nowrap; }
+    .shop-items { display: flex; flex-direction: column; gap: 6.5pt; font-size: 12.6pt; color: var(--ink); }
+    .shop-line { display: flex; align-items: center; gap: 7pt; }
+    .shop-blank { flex: 1; height: 16pt; border-bottom: 1pt solid #DCE7EA; }
+    .free-memo { flex: 1; background: var(--tint); border-radius: 15pt; padding: 16pt 20pt; display: flex; flex-direction: column; gap: 10pt; }
+    .memo-lines { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+    .memo-rule { height: 1pt; background: #D6E7EA; }
+  </style>
+</head>
+<body>
+<a class="back-to-map" id="btn-back-to-map" href="./index.html">🗺️ 지도로 돌아가기</a>
+
+  <section class="page page-cover theme-sky">
+    <div class="cover-wrap">
+      
+      <div class="cover-scrim"></div>
+      <div class="cover-asset-tag">01_cover_beppu.jpg</div>
+      <div class="cover-content">
+        <div class="cover-kicker">4 NIGHTS 5 DAYS TRAVEL GUIDE</div>
+        <h1 class="cover-title">FUKUOKA<br>&amp; BEPPU</h1>
+        <div class="cover-date">01.27 ~ 01.31</div>
+        <div class="cover-meta">성인 5인 가족여행  ·  스기노이 호텔 &amp; 미쓰이 가든 기온</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page theme-coral">
+    <div class="card">
+      <header class="page-header">
+        <div class="day-chip">TRIP OVERVIEW</div>
+        <h2 class="page-title">여행 일정 &amp; 체크리스트</h2>
+        <div class="title-bar"></div>
+      </header>
+      <div class="info-strip">
+        <div class="info-pill"><strong>일정</strong> 1/27(수) ~ 1/31(일) · 4박 5일</div><div class="info-pill"><strong>인원</strong> 성인 5인 (택시 항상 2대: 3+2)</div>
+      </div>
+      <div class="heart-list">
+        
+          <div class="heart-item">
+            <div class="heart-mark" style="color:#FD8C82">♡</div>
+            <div class="heart-body">
+              <div class="heart-day">Day 1 (1/27 수) · 하카타 &amp; 나카스 → 벳푸</div>
+              <div class="heart-route">공항 → 후르츠산도 → 초콜릿 샵·돈키호테 → 빈쵸(12:00) → 카부토야 → JR 기차(15:00) → 스기노이</div>
+            </div>
+          </div>
+          <div class="heart-item">
+            <div class="heart-mark" style="color:#67BFA4">♡</div>
+            <div class="heart-body">
+              <div class="heart-day">Day 2 (1/28 목) · 벳푸 미식 &amp; 지옥온천</div>
+              <div class="heart-route">토요츠네 본점(텐동) → 기타하마 공원 → 우미·가마도 지옥 → 스기노이 타나유</div>
+            </div>
+          </div>
+          <div class="heart-item">
+            <div class="heart-mark" style="color:#F192B5">♡</div>
+            <div class="heart-body">
+              <div class="heart-day">Day 3 (1/29 금) · 기온 &amp; 하카타 풀코스</div>
+              <div class="heart-route">JR 기차(10:20) → 기온 호텔 → 후루후루 → 오완 → 캐널시티 → 긴메세이 → 로피아·주판점 → 하레루야</div>
+            </div>
+          </div>
+          <div class="heart-item">
+            <div class="heart-mark" style="color:#E8B93F">♡</div>
+            <div class="heart-body">
+              <div class="heart-day">Day 4 (1/30 토) · 텐진 &amp; 오호리 공원</div>
+              <div class="heart-route">히키니쿠토코메 → 고리짱·토모조에 → 오호리 공원 → 텐진 빵투어 → 토노가와 → 나카스</div>
+            </div>
+          </div>
+          <div class="heart-item">
+            <div class="heart-mark" style="color:#69B2BC">♡</div>
+            <div class="heart-body">
+              <div class="heart-day">Day 5 (1/31 일) · 아침 라멘 &amp; 귀국</div>
+              <div class="heart-route">이치란 본사 총본점 → 사케 위탁 패킹 &amp; 체크아웃 → 택시 2대 공항 직행 (13:00 출발)</div>
+            </div>
+          </div>
+      </div>
+      <div class="stay-row">
+        
+          <div class="stay-card">
+            <div class="stay-label">1~2일 차 숙소 (벳푸)</div>
+            <div class="stay-name">스기노이 호텔</div>
+          </div>
+          <div class="stay-card">
+            <div class="stay-label">3~5일 차 숙소 (후쿠오카)</div>
+            <div class="stay-name">미쓰이 가든 호텔 후쿠오카 기온</div>
+          </div>
+      </div>
+      <div class="checklist-section">
+        <div class="section-subtitle">출발 전 체크리스트</div>
+        <div class="checklist-grid">
+          
+            <div class="check-item"><span class="check-box">☐</span><span><strong>E-SIM</strong> 개통 및 로밍 확인</span></div>
+            <div class="check-item"><span class="check-box">☐</span><span><strong>여권</strong> (면세·사케 구매 필수)</span></div>
+            <div class="check-item"><span class="check-box">☐</span><span><strong>현금</strong> (벳푸 1,000엔권·로피아)</span></div>
+            <div class="check-item"><span class="check-box">☐</span><span><strong>사전 예약 6곳</strong> 확정 확인</span></div>
+            <div class="check-item"><span class="check-box">☐</span><span><strong>에어캡·보냉백</strong> (사케 패킹용)</span></div>
+            <div class="check-item"><span class="check-box">☐</span><span><strong>Visit Japan Web</strong> 입국·세관 QR</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page theme-coral" data-day="day-1">
+    <div class="card">
+      <header class="page-header">
+        <div class="day-chip">DAY 1 · 01.27 (수)</div>
+        <h2 class="page-title">1일차 : 공항 → 하카타역</h2>
+        <div class="title-bar"></div>
+      </header>
+      <div class="schedule">
+        
+      <div class="stop" data-day="day-1" data-stop-index="1" data-title="후쿠오카 공항 도착 → 하카타역 짐 보관">
+        <div class="stop-head">
+          <span class="time-badge">09:00 ~ 10:15</span>
+          <span class="stop-title">후쿠오카 공항 도착 → 하카타역 짐 보관</span>
+          
+        </div>
+        <p class="stop-note">택시 2대(3명+2명) 또는 지하철 이동 후, 코인락커·수하물 보관소에 캐리어 보관</p>
+      </div>
+      <div class="stop" data-day="day-1" data-stop-index="2" data-title="후르츠가든 신선 (후르츠산도)">
+        <div class="stop-head">
+          <span class="time-badge">10:15 ~ 10:40</span>
+          <span class="stop-title">후르츠가든 신선 (후르츠산도)</span>
+          
+        </div>
+        <p class="stop-note">하카타 데이토스 1층에서 열차 간식용 후르츠산도 구매</p>
+      </div>
+      </div>
+      <div class="media-area grid-2-rows">
+        <div class="slot"><div class="slot-empty-inner"><div class="slot-title">공항 → 하카타역 이동 지도</div><div class="slot-file">03_map_airport_hakata.jpg</div></div></div><div class="slot"><div class="slot-empty-inner"><div class="slot-title">후르츠가든 신선 산도</div><div class="slot-file">03_fruit_sando.jpg</div></div></div>
+      </div>
+    </div>
+  </section>
+  <section class="page theme-coral" data-day="day-1">
+    <div class="card">
+      <header class="page-header">
+        <div class="day-chip">DAY 1 · 01.27 (수)</div>
+        <h2 class="page-title">1일차 : 나카스 점심 &amp; 카페</h2>
+        <div class="title-bar"></div>
+      </header>
+      <div class="schedule compact">
+        
+      <div class="stop" data-day="day-1" data-stop-index="3" data-title="초콜릿 샵 본점 &amp; 돈키호테 나카스점">
+        <div class="stop-head">
+          <span class="time-badge">10:45 ~ 12:00</span>
+          <span class="stop-title">초콜릿 샵 본점 &amp; 돈키호테 나카스점</span>
+          
+        </div>
+        <p class="stop-note">택시 2대 또는 지하철 이동 · 돈키호테는 벳푸 온천용 물품 위주로 가볍게 쇼핑</p>
+      </div>
+      <div class="stop" data-day="day-1" data-stop-index="4" data-title="히츠마부시 빈쵸 나카스점">
+        <div class="stop-head">
+          <span class="time-badge">12:00 ~ 13:15</span>
+          <span class="stop-title"><span class="tag-meal">점심</span>히츠마부시 빈쵸 나카스점</span>
+          <span class="tag-resv">온라인 예약 12:00</span>
+        </div>
+        <p class="stop-note">나고야식 바삭한 숯불 장어덮밥 · 11:30~12:30 사이 탄력 이용, 5인 온라인 예약 필수</p>
+      </div>
+      <div class="stop" data-day="day-1" data-stop-index="5" data-title="카부토야 커피">
+        <div class="stop-head">
+          <span class="time-badge">13:20 ~ 14:20</span>
+          <span class="stop-title">카부토야 커피</span>
+          
+        </div>
+        <p class="stop-note">핸드드립 커피로 여유롭게 식후 휴식 후 14:30 전 하카타역 출발</p>
+      </div>
+      </div>
+      <div class="media-area grid-left-tall-2">
+        <div class="slot"><div class="slot-empty-inner"><div class="slot-title">히츠마부시 빈쵸 나카스점</div><div class="slot-file">04_hitsumabushi_bincho.jpg</div></div></div><div class="slot"><div class="slot-empty-inner"><div class="slot-title">초콜릿 샵 본점</div><div class="slot-file">04_chocolate_shop.jpg</div></div></div><div class="slot"><div class="slot-empty-inner"><div class="slot-title">카부토야 커피</div><div class="slot-file">04_kabutoya_coffee.jpg</div></div></div>
+      </div>
+    </div>
+  </section>
+  <section class="page theme-coral" data-day="day-1">
+    <div class="card">
+      <header class="page-header">
+        <div class="day-chip">DAY 1 · 01.27 (수)</div>
+        <h2 class="page-title">1일차 : 벳푸 이동 &amp; 스기노이</h2>
+        <div class="title-bar"></div>
+      </header>
+      <div class="schedule">
+        
+      <div class="stop" data-day="day-1" data-stop-index="6" data-title="하카타역 복귀 및 JR 기차 탑승">
+        <div class="stop-head">
+          <span class="time-badge">14:25 ~ 15:00</span>
+          <span class="stop-title">하카타역 복귀 및 JR 기차 탑승</span>
+          <span class="tag-resv">예매 완료 15:00</span>
+        </div>
+        <p class="stop-note">보관해 둔 캐리어 회수 후 15:00 JR 기차 출발 (오전에 산 후르츠산도 간식 타임)</p>
+      </div>
+      <div class="stop" data-day="day-1" data-stop-index="7" data-title="스기노이 호텔 체크인 및 온천">
+        <div class="stop-head">
+          <span class="time-badge">17:00 ~</span>
+          <span class="stop-title">스기노이 호텔 체크인 및 온천</span>
+          
+        </div>
+        <p class="stop-note">벳푸역 서쪽 출구 무료 셔틀버스 탑승 → 체크인 후 석식 뷔페와 따뜻한 온천 휴식</p>
+      </div>
+      </div>
+      <div class="media-area grid-2-rows">
+        <div class="slot"><div class="slot-empty-inner"><div class="slot-title">JR 특급 소닉</div><div class="slot-file">05_jr_sonic.jpg</div></div></div><div class="slot"><div class="slot-empty-inner"><div class="slot-title">스기노이 호텔 전경</div><div class="slot-file">05_suginoi_hotel.jpg</div></div></div>
+      </div>
+    </div>
+  </section>
+  <section class="page theme-mint" data-day="day-2">
+    <div class="card">
+      <header class="page-header">
+        <div class="day-chip">DAY 2 · 01.28 (목)</div>
+        <h2 class="page-title">2일차 : 벳푸 점심 &amp; 기타하마</h2>
+        <div class="title-bar"></div>
+      </header>
+      <div class="schedule">
+        
+      <div class="stop" data-day="day-2" data-stop-index="1" data-title="벳푸역 방면 이동">
+        <div class="stop-head">
+          <span class="time-badge">10:30 ~ 11:15</span>
+          <span class="stop-title">벳푸역 방면 이동</span>
+          
+        </div>
+        <p class="stop-note">스기노이 호텔 무료 셔틀버스 또는 택시 2대로 여유롭게 시내 이동</p>
+      </div>
+      <div class="stop" data-day="day-2" data-stop-index="2" data-title="토요츠네 본점 &amp; 기타하마 공원">
+        <div class="stop-head">
+          <span class="time-badge">11:15 ~ 12:30</span>
+          <span class="stop-title"><span class="tag-meal">점심</span>토요츠네 본점 &amp; 기타하마 공원</span>
+          
+        </div>
+        <p class="stop-note">벳푸 명물 특선 텐동·토리텐 정식 식사 후, 바로 앞 바닷가 기타하마 공원 가족사진</p>
+      </div>
+      </div>
+      <div class="media-area grid-2-rows">
+        <div class="slot"><div class="slot-empty-inner"><div class="slot-title">토요츠네 본점 특선 텐동</div><div class="slot-file">06_toyotsune_tendon.jpg</div></div></div><div class="slot"><div class="slot-empty-inner"><div class="slot-title">기타하마 공원 해변 산책</div><div class="slot-file">06_kitahama_park.jpg</div></div></div>
+      </div>
+    </div>
+  </section>
+  <section class="page theme-mint" data-day="day-2">
+    <div class="card">
+      <header class="page-header">
+        <div class="day-chip">DAY 2 · 01.28 (목)</div>
+        <h2 class="page-title">2일차 : 지옥온천 &amp; 스기노이 온천</h2>
+        <div class="title-bar"></div>
+      </header>
+      <div class="schedule">
+        
+      <div class="stop" data-day="day-2" data-stop-index="3" data-title="우미 지고쿠(바다지옥) &amp; 가마도 지옥">
+        <div class="stop-head">
+          <span class="time-badge">12:45 ~ 15:15</span>
+          <span class="stop-title">우미 지고쿠(바다지옥) &amp; 가마도 지옥</span>
+          
+        </div>
+        <p class="stop-note">기타하마 버스센터 카메노이 24·20·16번 탑승 (현금 1,000엔권) → '우미지고쿠마에' 하차</p>
+      </div>
+      <div class="stop" data-day="day-2" data-stop-index="4" data-title="스기노이 호텔 복귀 및 온천">
+        <div class="stop-head">
+          <span class="time-badge">15:30 ~</span>
+          <span class="stop-title">스기노이 호텔 복귀 및 온천</span>
+          
+        </div>
+        <p class="stop-note">온천 입구 택시 2대(약 10~15분) 복귀 → 타나유 전망 노천탕 &amp; 아쿠아가든 즐기기</p>
+      </div>
+      </div>
+      <div class="media-area grid-2-bottom-wide">
+        <div class="slot"><div class="slot-empty-inner"><div class="slot-title">우미 지고쿠 (바다지옥)</div><div class="slot-file">07_umi_jigoku.jpg</div></div></div><div class="slot"><div class="slot-empty-inner"><div class="slot-title">가마도 지옥</div><div class="slot-file">07_kamado_jigoku.jpg</div></div></div><div class="slot"><div class="slot-empty-inner"><div class="slot-title">스기노이 타나유 노천탕</div><div class="slot-file">07_suginoi_tanayu.jpg</div></div></div>
+      </div>
+    </div>
+  </section>
+  <section class="page theme-pink" data-day="day-3">
+    <div class="card">
+      <header class="page-header">
+        <div class="day-chip">DAY 3 · 01.29 (금)</div>
+        <h2 class="page-title">3일차 : 기온 &amp; 점심 · 캐널시티</h2>
+        <div class="title-bar"></div>
+      </header>
+      <div class="schedule compact">
+        
+      <div class="stop" data-day="day-3" data-stop-index="1" data-title="JR 기차 (벳푸→하카타) → 미쓰이 가든 기온">
+        <div class="stop-head">
+          <span class="time-badge">10:20 ~ 12:40</span>
+          <span class="stop-title">JR 기차 (벳푸→하카타) → 미쓰이 가든 기온</span>
+          <span class="tag-resv">예매 완료 10:20</span>
+        </div>
+        <p class="stop-note">10:20 벳푸역 출발 → 12:15 하카타역 도착 후 도보 약 7분 이동, 캐리어 5개 프런트 보관</p>
+      </div>
+      <div class="stop" data-day="day-3" data-stop-index="2" data-title="후루후루 하카타">
+        <div class="stop-head">
+          <span class="time-badge">12:40 ~ 13:15</span>
+          <span class="stop-title">후루후루 하카타</span>
+          
+        </div>
+        <p class="stop-note">호텔 길 건너편 · 갓 구워 나오는 따뜻한 명란바게트 맛보기</p>
+      </div>
+      <div class="stop" data-day="day-3" data-stop-index="3" data-title="쇼쿠도 오완">
+        <div class="stop-head">
+          <span class="time-badge">13:30 ~ 14:40</span>
+          <span class="stop-title"><span class="tag-meal">점심</span>쇼쿠도 오완</span>
+          <span class="tag-resv">테이블체크 예약 13:30</span>
+        </div>
+        <p class="stop-note">1인 도나베 솥밥 정식 · 비고란에 다시마키 타마고 추가 문의</p>
+      </div>
+      <div class="stop" data-day="day-3" data-stop-index="4" data-title="캐널시티 하카타">
+        <div class="stop-head">
+          <span class="time-badge">14:45 ~ 17:10</span>
+          <span class="stop-title">캐널시티 하카타</span>
+          
+        </div>
+        <p class="stop-note">도보 약 7분 · 쇼핑 &amp; 정시 분수쇼 관람</p>
+      </div>
+      </div>
+      <div class="media-area grid-2x2">
+        <div class="slot"><div class="slot-empty-inner"><div class="slot-title">기온 호텔 · 후루후루 지도</div><div class="slot-file">08_map_gion_fullfull.jpg</div></div></div><div class="slot"><div class="slot-empty-inner"><div class="slot-title">후루후루 명란바게트</div><div class="slot-file">08_fullfull_baguette.jpg</div></div></div><div class="slot"><div class="slot-empty-inner"><div class="slot-title">쇼쿠도 오완 솥밥</div><div class="slot-file">08_shokudo_owan.jpg</div></div></div><div class="slot"><div class="slot-empty-inner"><div class="slot-title">캐널시티 하카타</div><div class="slot-file">08_canal_city.jpg</div></div></div>
+      </div>
+    </div>
+  </section>
+  <section class="page theme-pink" data-day="day-3">
+    <div class="card">
+      <header class="page-header">
+        <div class="day-chip">DAY 3 · 01.29 (금)</div>
+        <h2 class="page-title">3일차 : 오마카세 &amp; 사케 · 야식</h2>
+        <div class="title-bar"></div>
+      </header>
+      <div class="schedule compact">
+        
+      <div class="stop" data-day="day-3" data-stop-index="5" data-title="스시 긴메세이 하카타">
+        <div class="stop-head">
+          <span class="time-badge">17:30 ~ 19:00</span>
+          <span class="stop-title"><span class="tag-meal">저녁</span>스시 긴메세이 하카타</span>
+          <span class="tag-resv">사전 예약 17:30 첫 타임</span>
+        </div>
+        <p class="stop-note">신선한 제철 재료로 즐기는 스시 오마카세</p>
+      </div>
+      <div class="stop" data-day="day-3" data-stop-index="6" data-title="로피아 마트 &amp; 스미요시슈한 하카타역점">
+        <div class="stop-head">
+          <span class="time-badge">19:10 ~ 20:50</span>
+          <span class="stop-title">로피아 마트 &amp; 스미요시슈한 하카타역점</span>
+          
+        </div>
+        <p class="stop-note">요도바시 4층 로피아(20시·현금 전용) → 하카타역 1층 주판점(21시·여권 지참)</p>
+      </div>
+      <div class="stop" data-day="day-3" data-stop-index="7" data-title="기온 호텔 복귀 및 짐 보관 재정비">
+        <div class="stop-head">
+          <span class="time-badge">21:00 ~ 21:50</span>
+          <span class="stop-title">기온 호텔 복귀 및 짐 보관 재정비</span>
+          
+        </div>
+        
+      </div>
+      <div class="stop" data-day="day-3" data-stop-index="8" data-title="야키토리 하레루야">
+        <div class="stop-head">
+          <span class="time-badge">22:00 ~</span>
+          <span class="stop-title"><span class="tag-meal">야식</span>야키토리 하레루야</span>
+          <span class="tag-resv">전화 예약 22:00</span>
+        </div>
+        <p class="stop-note">24:00 마감 · 숯불 꼬치구이와 생맥주로 하루 마무리</p>
+      </div>
+      </div>
+      <div class="media-area grid-top-wide-2">
+        <div class="slot"><div class="slot-empty-inner"><div class="slot-title">요도바시 · 스미요시슈한 지도</div><div class="slot-file">09_map_yodobashi_sumiyoshi.jpg</div></div></div><div class="slot"><div class="slot-empty-inner"><div class="slot-title">스시 긴메세이 하카타</div><div class="slot-file">09_sushi_ginmesei.jpg</div></div></div><div class="slot"><div class="slot-empty-inner"><div class="slot-title">야키토리 하레루야</div><div class="slot-file">09_yakitori_hareruya.jpg</div></div></div>
+      </div>
+    </div>
+  </section>
+  <section class="page theme-yellow" data-day="day-4">
+    <div class="card">
+      <header class="page-header">
+        <div class="day-chip">DAY 4 · 01.30 (토)</div>
+        <h2 class="page-title">4일차 : 텐진 점심 &amp; 사케 쇼핑</h2>
+        <div class="title-bar"></div>
+      </header>
+      <div class="schedule compact">
+        
+      <div class="stop" data-day="day-4" data-stop-index="1" data-title="기온 호텔 → 텐진 이마이즈미 이동">
+        <div class="stop-head">
+          <span class="time-badge">10:30 ~ 11:00</span>
+          <span class="stop-title">기온 호텔 → 텐진 이마이즈미 이동</span>
+          
+        </div>
+        <p class="stop-note">택시 2대(약 10분) 또는 지하철 1일권(640엔) 활용</p>
+      </div>
+      <div class="stop" data-day="day-4" data-stop-index="2" data-title="히키니쿠토코메">
+        <div class="stop-head">
+          <span class="time-badge">11:00 ~ 12:15</span>
+          <span class="stop-title"><span class="tag-meal">점심</span>히키니쿠토코메</span>
+          <span class="tag-resv">온라인 예약 11:00 / 11:30</span>
+        </div>
+        <p class="stop-note">갓 구운 숯불 함바그와 가마솥 밥 · 전월 1일 온라인 티켓 오픈 확인</p>
+      </div>
+      <div class="stop" data-day="day-4" data-stop-index="3" data-title="오니기리 고리짱 &amp; 토모조에 본점">
+        <div class="stop-head">
+          <span class="time-badge">12:20 ~ 13:30</span>
+          <span class="stop-title">오니기리 고리짱 &amp; 토모조에 본점</span>
+          
+        </div>
+        <p class="stop-note">오니기리 포장 후 하루요시 주판점 토모조에 본점에서 사케 쇼핑</p>
+      </div>
+      </div>
+      <div class="media-area grid-top-wide-2">
+        <div class="slot"><div class="slot-empty-inner"><div class="slot-title">히키니쿠토코메 숯불 함바그</div><div class="slot-file">10_hikiniku_to_come.jpg</div></div></div><div class="slot"><div class="slot-empty-inner"><div class="slot-title">오니기리 고리짱</div><div class="slot-file">10_onigiri_gorichan.jpg</div></div></div><div class="slot"><div class="slot-empty-inner"><div class="slot-title">토모조에 본점 사케</div><div class="slot-file">10_tomozoe_sake.jpg</div></div></div>
+      </div>
+    </div>
+  </section>
+  <section class="page theme-yellow" data-day="day-4">
+    <div class="card">
+      <header class="page-header">
+        <div class="day-chip">DAY 4 · 01.30 (토)</div>
+        <h2 class="page-title">4일차 : 오호리 공원 &amp; 빵투어</h2>
+        <div class="title-bar"></div>
+      </header>
+      <div class="schedule compact">
+        
+      <div class="stop" data-day="day-4" data-stop-index="4" data-title="호텔 사케 보관 → 오호리 공원 이동">
+        <div class="stop-head">
+          <span class="time-badge">13:30 ~ 14:15</span>
+          <span class="stop-title">호텔 사케 보관 → 오호리 공원 이동</span>
+          
+        </div>
+        <p class="stop-note">택시 2대로 호텔 사케 보관 → 기온역 지하철 공항선(4정거장) 오호리공원역 이동</p>
+      </div>
+      <div class="stop" data-day="day-4" data-stop-index="5" data-title="오호리 공원 산책 및 티타임">
+        <div class="stop-head">
+          <span class="time-badge">14:15 ~ 16:00</span>
+          <span class="stop-title">오호리 공원 산책 및 티타임</span>
+          
+        </div>
+        <p class="stop-note">탁 트인 호수 산책 후 카페에서 커피와 포장해 온 오니기리로 휴식</p>
+      </div>
+      <div class="stop" data-day="day-4" data-stop-index="6" data-title="텐진 지하상가 · 링고 · 빵 스톡">
+        <div class="stop-head">
+          <span class="time-badge">16:00 ~ 17:45</span>
+          <span class="stop-title">텐진 지하상가 · 링고 · 빵 스톡</span>
+          
+        </div>
+        <p class="stop-note">지하철 텐진역 이동 · 빵 스톡(19시 마감) 명란바게트·메론빵 &amp; 링고 애플파이</p>
+      </div>
+      </div>
+      <div class="media-area grid-top-wide-2">
+        <div class="slot"><div class="slot-empty-inner"><div class="slot-title">오호리 공원 호수 산책</div><div class="slot-file">11_ohori_park.jpg</div></div></div><div class="slot"><div class="slot-empty-inner"><div class="slot-title">링고 애플파이</div><div class="slot-file">11_ringo_apple_pie.jpg</div></div></div><div class="slot"><div class="slot-empty-inner"><div class="slot-title">빵 스톡 (명란바게트 · 메론빵)</div><div class="slot-file">11_pain_stock.jpg</div></div></div>
+      </div>
+    </div>
+  </section>
+  <section class="page theme-yellow" data-day="day-4">
+    <div class="card">
+      <header class="page-header">
+        <div class="day-chip">DAY 4 · 01.30 (토)</div>
+        <h2 class="page-title">4일차 : 텐진 저녁 &amp; 나카스</h2>
+        <div class="title-bar"></div>
+      </header>
+      <div class="schedule">
+        
+      <div class="stop" data-day="day-4" data-stop-index="7" data-title="토노가와 후쿠오카 텐진점">
+        <div class="stop-head">
+          <span class="time-badge">18:00 ~ 20:00</span>
+          <span class="stop-title"><span class="tag-meal">저녁</span>토노가와 후쿠오카 텐진점</span>
+          <span class="tag-resv">전화 예약 18:00</span>
+        </div>
+        <p class="stop-note">철판 위에서 바로 즐기는 바삭한 오코노미야키 &amp; 야키소바</p>
+      </div>
+      <div class="stop" data-day="day-4" data-stop-index="8" data-title="나카스 강변 산책 및 호텔 복귀">
+        <div class="stop-head">
+          <span class="time-badge">20:30 ~</span>
+          <span class="stop-title">나카스 강변 산책 및 호텔 복귀</span>
+          
+        </div>
+        <p class="stop-note">밤바람 맞으며 나카스 강변 야경 산책 → 기온 호텔 대욕장에서 피로 풀기</p>
+      </div>
+      </div>
+      <div class="media-area grid-2-rows">
+        <div class="slot"><div class="slot-empty-inner"><div class="slot-title">토노가와 오코노미야키 · 야키소바</div><div class="slot-file">12_tonogawa_okonomiyaki.jpg</div></div></div><div class="slot"><div class="slot-empty-inner"><div class="slot-title">나카스 강변 야경 산책</div><div class="slot-file">12_nakasu_night.jpg</div></div></div>
+      </div>
+    </div>
+  </section>
+  <section class="page theme-sky" data-day="day-5">
+    <div class="card">
+      <header class="page-header">
+        <div class="day-chip">DAY 5 · 01.31 (일)</div>
+        <h2 class="page-title">5일차 : 아침 라멘 &amp; 귀국</h2>
+        <div class="title-bar"></div>
+      </header>
+      <div class="schedule compact">
+        
+      <div class="stop" data-day="day-5" data-stop-index="1" data-title="이치란 본사 총본점">
+        <div class="stop-head">
+          <span class="time-badge">08:45 ~ 10:00</span>
+          <span class="stop-title"><span class="tag-meal">아침</span>이치란 본사 총본점</span>
+          
+        </div>
+        <p class="stop-note">기온 호텔에서 도보 8~10분 · 웨이팅 적은 아침 시간대 방문</p>
+      </div>
+      <div class="stop" data-day="day-5" data-stop-index="2" data-title="사케 위탁수하물 패킹 및 체크아웃">
+        <div class="stop-head">
+          <span class="time-badge">10:00 ~ 11:15</span>
+          <span class="stop-title">사케 위탁수하물 패킹 및 체크아웃</span>
+          
+        </div>
+        <p class="stop-note">에어캡과 옷가지로 감싸 캐리어 중앙에 단단히 수납 후 체크아웃</p>
+      </div>
+      <div class="stop" data-day="day-5" data-stop-index="3" data-title="후쿠오카 공항 이동 및 귀국">
+        <div class="stop-head">
+          <span class="time-badge">11:20 ~ 13:00</span>
+          <span class="stop-title">후쿠오카 공항 이동 및 귀국</span>
+          
+        </div>
+        <p class="stop-note">호텔 앞 택시 2대 국제선 직행(15~20분) · 13:00 항공편 출발</p>
+      </div>
+      </div>
+      <div class="media-area grid-2-rows">
+        <div class="slot"><div class="slot-empty-inner"><div class="slot-title">이치란 본사 총본점 라멘</div><div class="slot-file">13_ichiran_honten.jpg</div></div></div>
+        <div class="memo-card">
+          <div class="memo-card-title">사케 패킹 &amp; 면세 한도 체크 메모</div>
+          <ul class="memo-bullets">
+            <li><strong>면세 한도: </strong>성인 1인당 주류 2병 · 총 2L 이하 (400달러 이하)</li><li><strong>5인 총 한도: </strong>최대 10병 (총 10L)까지 면세 반입 가능</li><li><strong>파손 방지: </strong>병마다 에어캡 + 옷가지로 감싸 캐리어 중앙 배치</li><li><strong>주의: </strong>액체류 기내 반입 불가 → 반드시 위탁수하물 발송</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page theme-sky">
+    <div class="card">
+      <header class="page-header">
+        <div class="day-chip">RESERVATIONS · JR &amp; 6 PLACES</div>
+        <h2 class="page-title">사전 예약 총정리 (성인 5인)</h2>
+        <div class="title-bar"></div>
+      </header>
+      
+      <div class="train-banner">
+        <span class="train-badge">JR 기차 예매 완료</span>
+        <span class="train-text">1/27(수) 15:00 하카타→벳푸  ·  1/29(금) 10:20 벳푸→하카타</span>
+      </div>
+      <div class="resv-list">
+        
+          <div class="resv-card">
+            <div class="resv-num">1</div>
+            <div class="resv-body">
+              <div class="resv-top">
+                <div class="resv-name">히츠마부시 빈쵸 나카스점</div>
+                <div class="resv-when">1/27(수) 12:00 · 5인</div>
+              </div>
+              <div class="resv-method">공식 온라인 예약 필수 (11:30~12:30 조율 가능)</div>
+              
+            </div>
+            <div class="resv-check">☐</div>
+          </div>
+          <div class="resv-card">
+            <div class="resv-num">2</div>
+            <div class="resv-body">
+              <div class="resv-top">
+                <div class="resv-name">쇼쿠도 오완</div>
+                <div class="resv-when">1/29(금) 13:30 · 5인</div>
+              </div>
+              <div class="resv-method">테이블체크(TableCheck) 온라인 예약</div>
+              <div class="resv-tip">TIP · 비고란 '다시마키 타마고 추가 문의' 기재</div>
+            </div>
+            <div class="resv-check">☐</div>
+          </div>
+          <div class="resv-card">
+            <div class="resv-num">3</div>
+            <div class="resv-body">
+              <div class="resv-top">
+                <div class="resv-name">스시 긴메세이 하카타</div>
+                <div class="resv-when">1/29(금) 17:30 · 5인</div>
+              </div>
+              <div class="resv-method">온라인 또는 전화 예약 (17:30 첫 타임)</div>
+              
+            </div>
+            <div class="resv-check">☐</div>
+          </div>
+          <div class="resv-card">
+            <div class="resv-num">4</div>
+            <div class="resv-body">
+              <div class="resv-top">
+                <div class="resv-name">야키토리 하레루야</div>
+                <div class="resv-when">1/29(금) 22:00 · 5인</div>
+              </div>
+              <div class="resv-method">전화 예약 · +81 92-272-1708</div>
+              <div class="resv-tip">TIP · 16:00~17:15 통화 권장 (24:00 마감)</div>
+            </div>
+            <div class="resv-check">☐</div>
+          </div>
+          <div class="resv-card">
+            <div class="resv-num">5</div>
+            <div class="resv-body">
+              <div class="resv-top">
+                <div class="resv-name">히키니쿠토코메</div>
+                <div class="resv-when">1/30(토) 11:00 · 5인</div>
+              </div>
+              <div class="resv-method">공식 온라인 티켓 예약 (11:00 / 11:30)</div>
+              <div class="resv-tip">TIP · 전월 1일 예약 오픈 일정 미리 확인</div>
+            </div>
+            <div class="resv-check">☐</div>
+          </div>
+          <div class="resv-card">
+            <div class="resv-num">6</div>
+            <div class="resv-body">
+              <div class="resv-top">
+                <div class="resv-name">토노가와 후쿠오카 텐진점</div>
+                <div class="resv-when">1/30(토) 18:00 · 5인</div>
+              </div>
+              <div class="resv-method">전화 예약 · +81 92-715-6554</div>
+              <div class="resv-tip">TIP · 16:30~17:45 통화 권장</div>
+            </div>
+            <div class="resv-check">☐</div>
+          </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page theme-sky">
+    <div class="card">
+      <header class="page-header">
+        <div class="day-chip">SHOPPING &amp; MEMO</div>
+        <h2 class="page-title">쇼핑목록 &amp; 여행 메모</h2>
+        <div class="title-bar"></div>
+      </header>
+      <div class="shop-grid">
+        
+          <div class="shop-card">
+            <div class="shop-card-head">
+              <span>돈키호테 나카스점</span>
+              <span class="shop-badge">Day 1</span>
+            </div>
+            <div class="shop-items">
+              <div class="shop-line"><span>☐</span><span>온천용 세면·바디 물품</span></div><div class="shop-line"><span>☐</span><span>동전파스 · 휴족시간</span></div><div class="shop-line"><span>☐</span><span class="shop-blank"></span></div><div class="shop-line"><span>☐</span><span class="shop-blank"></span></div>
+            </div>
+          </div>
+          <div class="shop-card">
+            <div class="shop-card-head">
+              <span>로피아 마트</span>
+              <span class="shop-badge">현금·20시</span>
+            </div>
+            <div class="shop-items">
+              <div class="shop-line"><span>☐</span><span>일본 과자 · 라멘 · 소스</span></div><div class="shop-line"><span>☐</span><span>야식용 과일 · 안주</span></div><div class="shop-line"><span>☐</span><span class="shop-blank"></span></div><div class="shop-line"><span>☐</span><span class="shop-blank"></span></div>
+            </div>
+          </div>
+          <div class="shop-card">
+            <div class="shop-card-head">
+              <span>사케 · 주판점</span>
+              <span class="shop-badge">여권·10병</span>
+            </div>
+            <div class="shop-items">
+              <div class="shop-line"><span>☐</span><span>스미요시슈한 하카타 (21시)</span></div><div class="shop-line"><span>☐</span><span>토모조에 본점 (하루요시)</span></div><div class="shop-line"><span>☐</span><span class="shop-blank"></span></div><div class="shop-line"><span>☐</span><span class="shop-blank"></span></div>
+            </div>
+          </div>
+          <div class="shop-card">
+            <div class="shop-card-head">
+              <span>베이커리 · 디저트</span>
+              <span class="shop-badge">Day 1·3·4</span>
+            </div>
+            <div class="shop-items">
+              <div class="shop-line"><span>☐</span><span>후르츠가든 · 초콜릿 샵</span></div><div class="shop-line"><span>☐</span><span>후루후루 · 빵 스톡 · 링고</span></div><div class="shop-line"><span>☐</span><span class="shop-blank"></span></div><div class="shop-line"><span>☐</span><span class="shop-blank"></span></div>
+            </div>
+          </div>
+      </div>
+      <div class="free-memo">
+        <div class="section-subtitle" style="margin-bottom:4pt;">여행 메모</div>
+        <div class="memo-lines">
+          <div class="memo-rule"></div><div class="memo-rule"></div><div class="memo-rule"></div><div class="memo-rule"></div><div class="memo-rule"></div><div class="memo-rule"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+<script>
+  (function () {
+    const NAV_STATE_KEY = 'fukuoka_beppu_nav_state_v1';
+    const TRIP_OVERRIDE_KEY = 'fukuoka_beppu_2027_trip_override_v1';
+    const params = new URLSearchParams(window.location.search);
+    let day = params.get('day') || '';
+    let viewDay = params.get('viewDay') || day;
+    let item = params.get('item') || '';
+    let stop = params.get('stop') || '';
+    let query = params.get('q') || '';
+
+    if (!day && !item) {
+      try {
+        const raw = sessionStorage.getItem(NAV_STATE_KEY);
+        if (raw) {
+          const s = JSON.parse(raw);
+          day = s.targetDayId || s.dayId || '';
+          viewDay = s.dayId || day;
+          item = s.itemId || '';
+          stop = s.stopIndex ? String(s.stopIndex) : '';
+          query = s.title || '';
+        }
+      } catch (e) {}
+    }
+
+    const backBtn = document.getElementById('btn-back-to-map');
+    if (backBtn && (viewDay || item)) {
+      const rp = new URLSearchParams();
+      if (viewDay) rp.set('viewDay', viewDay);
+      if (day && day !== 'all') rp.set('day', day);
+      if (item) rp.set('item', item);
+      backBtn.href = './index.html?' + rp.toString();
+    }
+
+    function escHtml(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function splitEvenly(arr, bucketCount) {
+      const buckets = [];
+      let start = 0;
+      for (let i = 0; i < bucketCount; i++) {
+        const remainingItems = arr.length - start;
+        const remainingBuckets = bucketCount - i;
+        const size = Math.ceil(remainingItems / remainingBuckets);
+        buckets.push(arr.slice(start, start + size));
+        start += size;
+      }
+      return buckets;
+    }
+
+    function renderStopHtml(it, stopIdx) {
+      const mealMatch = String(it.title || '').match(/^[(아침|점심|저녁|야식)]s*(.*)$/);
+      const mealHtml = mealMatch ? '<span class="tag-meal">' + escHtml(mealMatch[1]) + '</span>' : '';
+      const cleanTitle = mealMatch ? mealMatch[2] : (it.title || '');
+      const resvShort = it.reservation ? String(it.reservation).split('·')[0].trim() : '';
+      const resvHtml = resvShort ? '<span class="tag-resv">' + escHtml(resvShort) + '</span>' : '';
+      return (
+        '<div class="stop" data-item-id="' + escHtml(it.id) + '" data-day="' + escHtml(it.dayId) + '" data-stop-index="' + stopIdx + '" data-title="' + escHtml(it.title) + '">' +
+          '<div class="stop-head">' +
+            '<span class="time-badge">' + escHtml(it.timeRange) + '</span>' +
+            '<span class="stop-title">' + mealHtml + escHtml(cleanTitle) + '</span>' +
+            resvHtml +
+          '</div>' +
+          (it.memo ? '<p class="stop-note">' + escHtml(it.memo) + '</p>' : '') +
+        '</div>'
+      );
+    }
+
+    function hydrateFromTrip(trip) {
+      if (!trip || !Array.isArray(trip.days) || !Array.isArray(trip.items)) return;
+
+      // 1) P02 overview heart routes
+      const heartRoutes = document.querySelectorAll('.heart-list .heart-item');
+      trip.days.forEach((d, idx) => {
+        const row = heartRoutes[idx];
+        if (!row) return;
+        const routeEl = row.querySelector('.heart-route');
+        const dayItems = trip.items.filter(x => x.dayId === d.id);
+        if (routeEl && dayItems.length) {
+          routeEl.textContent = dayItems
+            .map(x => String(x.title || '').replace(/^[[^]]+]s*/, '').split('(')[0].trim())
+            .join(' → ');
+        }
+      });
+
+      // 2) Itinerary pages by day
+      trip.days.forEach((d) => {
+        const pages = Array.from(document.querySelectorAll('.page[data-day="' + d.id + '"]'));
+        if (!pages.length) return;
+        const dayItems = trip.items.filter(x => x.dayId === d.id);
+        const origCounts = pages.map(p => p.querySelectorAll('.stop').length);
+        const origTotal = origCounts.reduce((a, b) => a + b, 0);
+
+        let chunks;
+        if (dayItems.length === origTotal) {
+          chunks = [];
+          let cursor = 0;
+          for (const c of origCounts) {
+            chunks.push(dayItems.slice(cursor, cursor + c));
+            cursor += c;
+          }
+        } else {
+          chunks = splitEvenly(dayItems, pages.length);
+        }
+
+        let runningIdx = 0;
+        pages.forEach((pgEl, pIdx) => {
+          const schedEl = pgEl.querySelector('.schedule');
+          if (!schedEl) return;
+          const list = chunks[pIdx] || [];
+          schedEl.classList.toggle('compact', list.length >= 3);
+          schedEl.innerHTML = list.map(it => renderStopHtml(it, ++runningIdx)).join('');
+        });
+      });
+
+      // 3) P14 Reservations & Train banner
+      const reserved = trip.items.filter(x => x.reservation && String(x.reservation).trim());
+      const trainItems = reserved.filter(x => x.category === 'transport');
+      const placeItems = reserved.filter(x => x.category !== 'transport');
+
+      const trainTextEl = document.querySelector('.train-banner .train-text');
+      if (trainTextEl && trainItems.length) {
+        trainTextEl.textContent = trainItems
+          .map(x => String(x.reservation).replace(/^예매\s*완료\s*·?\s*/, '').trim())
+          .join('  ·  ');
+      }
+
+      const resvListEl = document.querySelector('.resv-list');
+      if (resvListEl && placeItems.length) {
+        const dayMap = new Map(trip.days.map(d => [d.id, d.short]));
+        resvListEl.innerHTML = placeItems.map((it, i) => {
+          const cleanName = String(it.title || '').replace(/^[[^]]+]s*/, '');
+          const parts = String(it.reservation).split('·').map(s => s.trim());
+          const whenStr = (dayMap.get(it.dayId) || '') + ' ' + (parts[0] || '');
+          const methodStr = parts.slice(1).join(' · ') || it.reservation;
+          return (
+            '<div class="resv-card">' +
+              '<div class="resv-num">' + (i + 1) + '</div>' +
+              '<div class="resv-body">' +
+                '<div class="resv-top">' +
+                  '<div class="resv-name">' + escHtml(cleanName) + '</div>' +
+                  '<div class="resv-when">' + escHtml(whenStr.trim()) + '</div>' +
+                '</div>' +
+                '<div class="resv-method">' + escHtml(methodStr) + '</div>' +
+              '</div>' +
+              '<div class="resv-check">☐</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+    }
+
+    function scrollToTarget() {
+      if (!day && !item) return;
+      if (day === 'all' && !item) return;
+
+      let targetEl = null;
+      if (item) {
+        targetEl = document.querySelector('.stop[data-item-id="' + CSS.escape(item) + '"]');
+      }
+
+      const dayStops = day ? Array.from(document.querySelectorAll('.stop[data-day="' + day + '"]')) : [];
+      if (!targetEl && query && dayStops.length) {
+        const qTokens = String(query)
+          .replace(/\[[^\]]+\]/g, ' ')
+          .replace(/[()→&·,.:~]/g, ' ')
+          .split(/\s+/)
+          .map(s => s.trim())
+          .filter(s => s.length >= 2);
+        let bestScore = 0;
+        for (const el of dayStops) {
+          const title = el.getAttribute('data-title') || '';
+          let score = 0;
+          for (const t of qTokens) {
+            if (title.includes(t)) score += t.length;
+          }
+          if (score > bestScore) { bestScore = score; targetEl = el; }
+        }
+      }
+
+      if (!targetEl && stop && dayStops.length) {
+        targetEl = dayStops.find(el => el.getAttribute('data-stop-index') === stop) || dayStops[Math.min(dayStops.length - 1, Math.max(0, Number(stop) - 1))];
+      }
+
+      if (!targetEl && day) {
+        targetEl = document.querySelector('.page[data-day="' + day + '"]');
+      }
+
+      if (targetEl) {
+        if (targetEl.classList.contains('stop')) targetEl.classList.add('stop-focused');
+        targetEl.scrollIntoView({ behavior: 'auto', block: 'center' });
+      }
+    }
+
+    async function boot() {
+      let liveTrip = null;
+      try {
+        const raw = localStorage.getItem(TRIP_OVERRIDE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.days) && Array.isArray(parsed.items)) liveTrip = parsed;
+        }
+      } catch (e) {}
+
+      if (!liveTrip && window.location.protocol !== 'file:') {
+        try {
+          const res = await fetch('./data.json?t=' + Date.now(), { cache: 'no-store' });
+          if (res.ok) {
+            const parsed = await res.json();
+            if (parsed && Array.isArray(parsed.days) && Array.isArray(parsed.items)) liveTrip = parsed;
+          }
+        } catch (e) {}
+      }
+
+      if (liveTrip) hydrateFromTrip(liveTrip);
+      scrollToTarget();
+    }
+
+    boot();
+  })();
+</script>
+</body>
+</html>

@@ -91,7 +91,11 @@
       gap: 6px;
       pointer-events: auto;
       flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
     }
+    .map-btn-group::-webkit-scrollbar { display: none; }
+    a.map-pill-btn { text-decoration: none; white-space: nowrap; }
 
     .map-pill-btn {
       background: rgba(255, 255, 255, 0.90);
@@ -1188,6 +1192,152 @@
       box-shadow: var(--shadow-lg);
     }
 
+    /* Schedule Editor Modal */
+    .editor-dialog {
+      max-width: 560px;
+      max-height: 90vh;
+    }
+    .editor-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 2px 0 4px;
+      flex-shrink: 0;
+      scrollbar-width: none;
+    }
+    .editor-tabs::-webkit-scrollbar { display: none; }
+    .editor-summary-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .editor-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .editor-row {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .editor-row-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .editor-row-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .editor-row-sub {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+    .editor-mini-btns {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .editor-mini-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text-primary);
+      border-radius: 6px;
+      padding: 3px 7px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .editor-mini-btn:hover { background: var(--bg-subtle); }
+    .editor-mini-btn.danger { color: #B91C1C; border-color: #FECACA; }
+    .editor-form {
+      background: #FFFDF9;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 11px 12px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .editor-form.open { display: flex; }
+    .editor-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .editor-form textarea {
+      width: 100%;
+      padding: 7px 9px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      resize: vertical;
+      min-height: 54px;
+    }
+    .editor-footer-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-canvas);
+    }
+    .editor-footer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .editor-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+    .pick-map-banner {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1200;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: #1F2421;
+      color: #fff;
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: var(--shadow-lg);
+    }
+    .pick-map-banner.open { display: flex; }
+    .pick-map-banner button {
+      border: none;
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
     /* Mobile & Narrow Side-Pane Unified Floating Bottom Sheet */
     @media (max-width: 900px) {
       .map-controls-overlay {
@@ -1277,7 +1427,7 @@
 
   <script id="trip-data" type="application/json">
 {
-  "tripId": "fukuoka-beppu-2027-01-clean-v2",
+  "tripId": "fukuoka-beppu-2027-01-clean-v3",
   "title": "후쿠오카 · 벳푸 4박 5일",
   "subtitle": "1/27(수)~1/31(일) · 성인 5인 가족여행",
   "googleMapsApiKey": "AIzaSyDz1vYOxbCR2gySabIuSQE9hhpZtenQDqI",
@@ -1292,53 +1442,54 @@
     { "id": "prep-1", "text": "현금 준비: 벳푸 카메노이 버스용 1,000엔권, 요도바시 4층 로피아 마트(현금 전용)" },
     { "id": "prep-2", "text": "여권 실물 지참: 돈키호테 · 스미요시슈한 등 면세 쇼핑 필수" },
     { "id": "prep-3", "text": "사케 패킹용 에어캡 · 보냉백 (5인 면세 한도 최대 10병 / 인당 2병·2L 이하)" },
-    { "id": "prep-4", "text": "이동 팁: 성인 5인 기준 택시 이동 시 항상 2대(3명 + 2명) 탑승" }
+    { "id": "prep-4", "text": "이동 팁: 성인 5인 기준 택시 이동 시 항상 2대(3명 + 2명) 탑승" },
+    { "id": "prep-5", "text": "JR 기차 예매 완료: 1/27(수) 15:00 하카타→벳푸 · 1/29(금) 10:20 벳푸→하카타" }
   ],
   "items": [
     {
-      "id": "item-101", "dayId": "day-1", "timeRange": "09:00 ~ 10:20",
+      "id": "item-101", "dayId": "day-1", "timeRange": "09:00 ~ 10:15",
       "title": "후쿠오카 공항 도착 → 하카타역 짐 보관", "category": "transport",
       "lat": 33.5844, "lng": 130.4441,
       "memo": "성인 5인 기준 택시 2대(또는 지하철) 이동, 코인락커·수하물 보관소 이용",
       "reservation": ""
     },
     {
-      "id": "item-102", "dayId": "day-1", "timeRange": "10:20 ~ 11:20",
-      "title": "후르츠가든 신선 & 다이치노 우동", "category": "food",
+      "id": "item-102", "dayId": "day-1", "timeRange": "10:15 ~ 10:40",
+      "title": "후르츠가든 신선 (후르츠산도)", "category": "cafe",
       "lat": 33.5897, "lng": 130.4207,
-      "memo": "데이토스 1층에서 열차 간식용 산도 구매, 우동은 점심을 위해 소량만 맛보기",
+      "memo": "하카타 데이토스 1층에서 열차 간식용 후르츠산도 구매",
       "reservation": ""
     },
     {
-      "id": "item-103", "dayId": "day-1", "timeRange": "11:30 ~ 13:20",
+      "id": "item-103", "dayId": "day-1", "timeRange": "10:45 ~ 12:00",
       "title": "초콜릿 샵 본점 & 돈키호테 나카스점", "category": "shopping",
       "lat": 33.5971, "lng": 130.4080,
       "memo": "택시 2대(또는 지하철)로 나카스 이동, 온천용 물품 위주 가벼운 쇼핑",
       "reservation": ""
     },
     {
-      "id": "item-104", "dayId": "day-1", "timeRange": "13:30 ~ 14:40",
+      "id": "item-104", "dayId": "day-1", "timeRange": "12:00 ~ 13:15",
       "title": "[점심] 히츠마부시 빈쵸 나카스점", "category": "food",
       "lat": 33.5956, "lng": 130.4062,
-      "memo": "하카타자 니시긴 빌딩 1층",
-      "reservation": "13:30 (5인) · 공식 온라인 사전 예약 필수"
+      "memo": "하카타자 니시긴 빌딩 1층 (11:30~12:30 사이 탄력 이용)",
+      "reservation": "12:00 (5인) · 공식 온라인 사전 예약 필수"
     },
     {
-      "id": "item-105", "dayId": "day-1", "timeRange": "14:40 ~ 15:25",
+      "id": "item-105", "dayId": "day-1", "timeRange": "13:20 ~ 14:20",
       "title": "카부토야 커피 (Kabutoya)", "category": "cafe",
       "lat": 33.6005, "lng": 130.4050,
-      "memo": "핸드드립 커피로 식후 휴식",
+      "memo": "핸드드립 커피로 여유롭게 식후 휴식 후 14:30 전 하카타역 출발",
       "reservation": ""
     },
     {
-      "id": "item-106", "dayId": "day-1", "timeRange": "15:25 ~ 16:00",
-      "title": "하카타역 복귀 및 JR 특급 소닉 탑승", "category": "transport",
+      "id": "item-106", "dayId": "day-1", "timeRange": "14:25 ~ 15:00",
+      "title": "하카타역 복귀 및 JR 기차 탑승", "category": "transport",
       "lat": 33.5897, "lng": 130.4207,
-      "memo": "역에서 캐리어 회수 후 16:00경 벳푸행 열차 탑승",
-      "reservation": ""
+      "memo": "보관해 둔 캐리어 회수 후 15:00 벳푸행 열차 출발 (후르츠산도 간식 타임)",
+      "reservation": "예매 완료 · 1/27(수) 15:00 하카타 → 벳푸"
     },
     {
-      "id": "item-107", "dayId": "day-1", "timeRange": "18:00 ~",
+      "id": "item-107", "dayId": "day-1", "timeRange": "17:00 ~",
       "title": "스기노이 호텔 체크인 및 온천", "category": "stay",
       "lat": 33.2831, "lng": 131.4757,
       "memo": "벳푸역 서쪽 출구 무료 셔틀버스 이용, 석식 뷔페 및 온천 휴식",
@@ -1375,14 +1526,21 @@
     },
 
     {
-      "id": "item-301", "dayId": "day-3", "timeRange": "12:00 ~ 12:30",
-      "title": "하카타역 도착 → 미쓰이 가든 호텔 후쿠오카 기온", "category": "stay",
+      "id": "item-300", "dayId": "day-3", "timeRange": "10:20 ~ 12:15",
+      "title": "벳푸역 JR 기차 탑승 → 하카타역 이동", "category": "transport",
+      "lat": 33.2795, "lng": 131.5003,
+      "memo": "10:20 벳푸역 출발 → 하카타역 도착",
+      "reservation": "예매 완료 · 1/29(금) 10:20 벳푸 → 하카타"
+    },
+    {
+      "id": "item-301", "dayId": "day-3", "timeRange": "12:15 ~ 12:40",
+      "title": "미쓰이 가든 호텔 후쿠오카 기온 (짐 보관)", "category": "stay",
       "lat": 33.5866, "lng": 130.4163,
-      "memo": "도보 약 7분 이동, 체크인 수속 및 캐리어 5개 프런트 보관",
+      "memo": "하카타역에서 도보 약 7분 이동, 체크인 수속 및 캐리어 5개 프런트 보관",
       "reservation": ""
     },
     {
-      "id": "item-302", "dayId": "day-3", "timeRange": "12:30 ~ 13:15",
+      "id": "item-302", "dayId": "day-3", "timeRange": "12:40 ~ 13:15",
       "title": "후루후루 하카타 (Full Full)", "category": "cafe",
       "lat": 33.5899, "lng": 130.4126,
       "memo": "호텔 길 건너편 위치, 갓 구운 명란바게트 구매 후 가볍게 맛보기",
@@ -1528,10 +1686,22 @@
         etc:       { label: '기타', icon: '📌', bg: '#F3F4F6', fg: '#374151' }
       };
 
-      const APP_VERSION = 'v1.8';
+      const APP_VERSION = 'v1.11';
       const CHECK_STORAGE_KEY = 'fukuoka_beppu_2027_checks_v2';
       const ENGINE_STORAGE_KEY = 'fukuoka_beppu_2027_engine_v2';
       const SETTINGS_STORAGE_KEY = 'fukuoka_beppu_2027_settings_v1';
+      const TRIP_OVERRIDE_KEY = 'fukuoka_beppu_2027_trip_override_v1';
+      const NAV_STATE_KEY = 'fukuoka_beppu_nav_state_v1';
+
+      const GITHUB_SYNC = {
+        owner: 'magical9805',
+        repo: 'fukuoka-trip',
+        branch: 'main',
+        path: 'data.json',
+        // 설정 -> [🔐 GitHub 토큰 암호화]로 생성한 문자열을 아래에 붙여넣으세요
+        encryptedToken: 'v1:MeWCc9lwW+lCiqNEk0pE4A==:pRmFmLp1X9+O98hK:o8X9s3J2VRfFGb+2qtZVUzTZo3q3Zhx7S3fXQz5ik9a/PRJToT0Wnccs0jbVvO9iozDA7tLuKIIyCp01aOINMBSU4dP6JQHj7eZ6+/p3CKuIBggKDk/njCVY9JDshNtw+3XseigkbIyH8SsMNw=='
+      };
+      let unlockedGithubToken = '';
 
       let trip = null;
       let checkedSet = new Set();
@@ -1623,6 +1793,69 @@
         } catch (e) {}
       }
 
+      function syncNavState() {
+        if (!trip) return;
+        let stopIndex = null;
+        let itemTitle = '';
+        let dayForState = ui.activeDayId;
+        if (ui.selectedItemId) {
+          const item = trip.items.find(it => it.id === ui.selectedItemId);
+          if (item) {
+            dayForState = item.dayId;
+            const dayItems = getDayItems(item.dayId);
+            const idx = dayItems.findIndex(it => it.id === item.id);
+            if (idx >= 0) stopIndex = idx + 1;
+            itemTitle = item.title || '';
+          }
+        }
+        const state = {
+          dayId: ui.activeDayId,
+          targetDayId: dayForState,
+          itemId: ui.selectedItemId || '',
+          stopIndex,
+          title: itemTitle
+        };
+        try { sessionStorage.setItem(NAV_STATE_KEY, JSON.stringify(state)); } catch (e) {}
+
+        const btn = document.getElementById('btn-open-guidebook');
+        if (btn) {
+          const params = new URLSearchParams();
+          if (dayForState && dayForState !== 'all') params.set('day', dayForState);
+          if (ui.activeDayId) params.set('viewDay', ui.activeDayId);
+          if (ui.selectedItemId) params.set('item', ui.selectedItemId);
+          if (stopIndex) params.set('stop', String(stopIndex));
+          if (itemTitle) params.set('q', itemTitle);
+          const qs = params.toString();
+          btn.href = qs ? `./template.html?${qs}` : './template.html';
+        }
+      }
+
+      function restoreNavState() {
+        const params = new URLSearchParams(window.location.search);
+        let dayId = params.get('viewDay') || params.get('day') || '';
+        let itemId = params.get('item') || '';
+        if (!dayId && !itemId) {
+          try {
+            const raw = sessionStorage.getItem(NAV_STATE_KEY);
+            if (raw) {
+              const s = JSON.parse(raw);
+              if (s.dayId) dayId = s.dayId;
+              if (s.itemId) itemId = s.itemId;
+            }
+          } catch (e) {}
+        }
+        if (dayId && (dayId === 'all' || trip.days.some(d => d.id === dayId))) {
+          ui.activeDayId = dayId;
+        }
+        if (itemId && trip.items.some(it => it.id === itemId)) {
+          ui.selectedItemId = itemId;
+          if (ui.activeDayId !== 'all') {
+            const it = trip.items.find(x => x.id === itemId);
+            if (it) ui.activeDayId = it.dayId;
+          }
+        }
+      }
+
       function showToast(msg) {
         const c = document.getElementById('toast-container');
         if (!c) return;
@@ -1650,6 +1883,7 @@
               <button type="button" class="map-pill-btn" id="btn-fit-bounds">🗺️ 전체</button>
               <button type="button" class="map-pill-btn" id="btn-my-location">📍 내 위치</button>
               <button type="button" class="map-pill-btn" id="btn-open-directions">🧭 길찾기</button>
+              <a class="map-pill-btn" href="./template.html" id="btn-open-guidebook">📖 계획표</a>
               <button type="button" class="map-pill-btn" id="btn-clear-route" style="display:none;border-color:var(--accent);color:var(--accent)">✕ 경로</button>
             </div>
             <button type="button" class="map-pill-btn icon-only" id="btn-map-engine" title="설정">⚙️</button>
@@ -1728,10 +1962,158 @@
                   <label for="set-api-key">구글 지도 API 키 (선택)</label>
                   <input type="text" id="set-api-key" placeholder="비워두면 기본 내장 키 사용" autocomplete="off" />
                 </div>
+                <div class="form-field" style="padding-top:4px;border-top:1px solid var(--border)">
+                  <label>일정 데이터 (magical9805/fukuoka-trip)</label>
+                  <div style="display:flex;flex-direction:column;gap:6px">
+                    <button type="button" class="btn" id="btn-open-editor" style="width:100%;justify-content:center;border-color:var(--accent);color:var(--accent)">✏️ 일정 수정 · GitHub 동기화</button>
+                    <button type="button" class="btn" id="btn-open-encrypt" style="width:100%;justify-content:center;font-size:11.5px;color:var(--text-secondary)">🔐 GitHub 토큰 암호화 (관리자 초기 설정)</button>
+                  </div>
+                </div>
               </div>
               <div class="modal-footer">
                 <button type="button" class="btn" id="btn-reset-checks" style="color:#B91C1C;border-color:#FECACA">체크 초기화</button>
                 <button type="button" class="btn btn-primary" id="btn-save-settings">저장</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Schedule Editor Modal -->
+          <div class="modal-backdrop" id="editor-modal">
+            <div class="modal-dialog editor-dialog" role="dialog" aria-modal="true">
+              <div class="modal-header">
+                <h2 class="modal-title">✏️ 일정 수정 (data.json)</h2>
+                <button type="button" class="modal-close" id="btn-close-editor">✕</button>
+              </div>
+              <div class="modal-body">
+                <div class="editor-tabs" id="editor-day-tabs"></div>
+                <div class="editor-summary-row">
+                  <span style="font-size:12px;font-weight:700;color:var(--text-secondary)" id="editor-day-summary"></span>
+                  <button type="button" class="btn btn-primary" id="btn-editor-add" style="padding:5px 10px;font-size:12px">+ 일정 추가</button>
+                </div>
+
+                <div class="editor-form" id="editor-form">
+                  <div style="display:flex;align-items:center;justify-content:space-between">
+                    <strong style="font-size:12.5px" id="editor-form-title">일정 편집</strong>
+                    <button type="button" class="editor-mini-btn" id="btn-editor-form-cancel">닫기</button>
+                  </div>
+                  <div class="editor-grid-2">
+                    <div class="form-field">
+                      <label for="ed-time">시간</label>
+                      <input type="text" id="ed-time" placeholder="예: 12:00 ~ 13:15" />
+                    </div>
+                    <div class="form-field">
+                      <label for="ed-cat">카테고리</label>
+                      <select id="ed-cat">
+                        <option value="food">🍜 맛집</option>
+                        <option value="cafe">☕ 카페</option>
+                        <option value="sight">⛩️ 관광</option>
+                        <option value="shopping">🛍️ 쇼핑</option>
+                        <option value="stay">🏨 숙소</option>
+                        <option value="transport">🚇 교통</option>
+                        <option value="etc">📌 기타</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="form-field">
+                    <label for="ed-title">장소 / 제목</label>
+                    <div style="display:flex;gap:6px">
+                      <input type="text" id="ed-title" placeholder="가게명 또는 장소 입력" style="flex:1" />
+                      <button type="button" class="btn" id="btn-ed-search-coord" style="padding:6px 9px;font-size:11.5px;flex-shrink:0">🔍 좌표 찾기</button>
+                    </div>
+                  </div>
+                  <div class="form-field">
+                    <label for="ed-resv">예약 메모 (선택)</label>
+                    <input type="text" id="ed-resv" placeholder="예: 12:00 (5인) · 공식 온라인 예약" />
+                  </div>
+                  <div class="form-field">
+                    <label for="ed-memo">상세 메모</label>
+                    <textarea id="ed-memo" placeholder="이동 팁, 영업시간 등"></textarea>
+                  </div>
+                  <div class="editor-grid-2">
+                    <div class="form-field">
+                      <label for="ed-lat">위도 (lat)</label>
+                      <input type="number" step="0.0001" id="ed-lat" placeholder="33.5900" />
+                    </div>
+                    <div class="form-field">
+                      <label for="ed-lng">경도 (lng)</label>
+                      <input type="number" step="0.0001" id="ed-lng" placeholder="130.4100" />
+                    </div>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+                    <button type="button" class="btn" id="btn-ed-pick-map" style="padding:5px 9px;font-size:11.5px">📍 지도에서 찍기</button>
+                    <button type="button" class="btn btn-primary" id="btn-editor-form-apply">항목 반영</button>
+                  </div>
+                </div>
+
+                <div class="editor-list" id="editor-list"></div>
+              </div>
+              <div class="editor-footer-wrap">
+                <div class="editor-footer-row">
+                  <div style="display:flex;gap:5px;flex-wrap:wrap">
+                    <button type="button" class="btn" id="btn-editor-import" style="font-size:11.5px;padding:5px 8px">📂 불러오기</button>
+                    <button type="button" class="btn" id="btn-editor-export" style="font-size:11.5px;padding:5px 8px">📥 data.json</button>
+                    <button type="button" class="btn" id="btn-editor-reset" style="font-size:11.5px;padding:5px 8px;color:#B91C1C;border-color:#FECACA">↺ 원본</button>
+                    <input type="file" id="editor-file-input" accept=".json,application/json" style="display:none" />
+                  </div>
+                  <div style="display:flex;gap:5px;flex-wrap:wrap">
+                    <button type="button" class="btn" id="btn-editor-save" style="font-size:12px">내 기기 저장</button>
+                    <button type="button" class="btn btn-primary" id="btn-editor-github-push" style="font-size:12px">☁️ GitHub 저장</button>
+                  </div>
+                </div>
+                <div class="editor-hint">※ <b>☁️ GitHub 저장</b>을 누르면 <b>magical9805/fukuoka-trip</b>의 <code>data.json</code>에 자동 커밋되어 약 30~60초 후 가족 전체에 반영됩니다.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Password Unlock Modal -->
+          <div class="modal-backdrop" id="auth-modal">
+            <div class="modal-dialog" style="max-width:360px" role="dialog" aria-modal="true">
+              <div class="modal-header">
+                <h2 class="modal-title">🔒 편집 비밀번호 확인</h2>
+                <button type="button" class="modal-close" id="btn-close-auth">✕</button>
+              </div>
+              <div class="modal-body">
+                <div class="form-field">
+                  <label for="auth-password-input">가족 편집 비밀번호</label>
+                  <input type="password" id="auth-password-input" placeholder="비밀번호 입력" autocomplete="current-password" />
+                </div>
+                <div id="auth-error-msg" style="display:none;font-size:12px;color:#B91C1C;font-weight:700"></div>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn" id="btn-auth-cancel">취소</button>
+                <button type="button" class="btn btn-primary" id="btn-auth-confirm">잠금 해제</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Admin Token Encrypt Helper Modal -->
+          <div class="modal-backdrop" id="encrypt-modal">
+            <div class="modal-dialog" style="max-width:440px" role="dialog" aria-modal="true">
+              <div class="modal-header">
+                <h2 class="modal-title">🔐 GitHub 토큰 암호화</h2>
+                <button type="button" class="modal-close" id="btn-close-encrypt">✕</button>
+              </div>
+              <div class="modal-body">
+                <div class="info-box" style="font-size:11.5px">
+                  GitHub Fine-grained Token(<b>magical9805/fukuoka-trip</b> · <b>Contents Read/Write</b>)을 비밀번호로 암호화(AES-256-GCM)합니다.<br/>
+                  생성된 문자열을 <code>index.html</code>의 <code>encryptedToken</code>에 붙여넣고 커밋하면 완료됩니다.
+                </div>
+                <div class="form-field">
+                  <label for="enc-token">GitHub Personal Access Token</label>
+                  <input type="password" id="enc-token" placeholder="github_pat_..." autocomplete="off" />
+                </div>
+                <div class="form-field">
+                  <label for="enc-password">가족 편집 비밀번호 (영문+숫자 6자 이상 권장)</label>
+                  <input type="password" id="enc-password" placeholder="비밀번호 입력" autocomplete="new-password" />
+                </div>
+                <div class="form-field" id="enc-result-wrap" style="display:none">
+                  <label for="enc-result">생성된 암호문 (index.html에 붙여넣기)</label>
+                  <textarea id="enc-result" readonly style="width:100%;min-height:68px;padding:8px;border:1px solid var(--border);border-radius:8px;font-family:monospace;font-size:11px;word-break:break-all"></textarea>
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn" id="btn-enc-copy" style="display:none">📋 암호문 복사</button>
+                <button type="button" class="btn btn-primary" id="btn-enc-generate">암호문 생성</button>
               </div>
             </div>
           </div>
@@ -1772,6 +2154,10 @@
             </div>
           </div>
 
+          <div class="pick-map-banner" id="pick-map-banner">
+            <span>📍 지도에서 원하는 위치를 클릭하세요</span>
+            <button type="button" id="btn-cancel-pick-map">취소</button>
+          </div>
           <div class="toast-container" id="toast-container"></div>
         `;
       }
@@ -1839,7 +2225,12 @@
           syncPopupScale(gMap.getZoom());
           googleReady = true;
           syncMapVisibility();
-          renderMap(true);
+          if (ui.selectedItemId) {
+            renderGoogleMap(false);
+            focusItemOnMap(ui.selectedItemId, { instant: true });
+          } else {
+            renderMap(true);
+          }
         };
         s.onerror = () => {
           googleFailed = true;
@@ -1878,7 +2269,12 @@
         lRoutesLayer = L.layerGroup().addTo(lMap);
         lMarkersLayer = L.layerGroup().addTo(lMap);
         syncMapVisibility();
-        renderLeafletMap(true);
+        if (ui.selectedItemId) {
+          renderLeafletMap(false);
+          focusItemOnMap(ui.selectedItemId, { instant: true });
+        } else {
+          renderLeafletMap(true);
+        }
       }
 
       function createGooglePinIcon(color, num, selected) {
@@ -2277,7 +2673,7 @@
         }
       }
 
-      function focusItemOnMap(itemId) {
+      function focusItemOnMap(itemId, opts = {}) {
         const item = trip.items.find(it => it.id === itemId);
         if (!item) return;
         const day = trip.days.find(d => d.id === item.dayId) || trip.days[0];
@@ -2285,22 +2681,35 @@
         const dayItems = getDayItems(day.id);
         const idx = dayItems.findIndex(it => it.id === item.id);
         const prevItem = idx > 0 ? dayItems[idx - 1] : null;
+        const instant = Boolean(opts.instant);
 
         const targetZoom = window.innerWidth <= 640 ? 13 : 15;
         if (isGoogleActive()) {
           const marker = gMarkerById.get(itemId);
-          gMap.panTo({ lat: item.lat, lng: item.lng });
-          if (gMap.getZoom() < targetZoom) gMap.setZoom(targetZoom);
+          if (instant) {
+            gMap.setCenter({ lat: item.lat, lng: item.lng });
+            gMap.setZoom(targetZoom);
+          } else {
+            gMap.panTo({ lat: item.lat, lng: item.lng });
+            if (gMap.getZoom() < targetZoom) gMap.setZoom(targetZoom);
+          }
           if (marker && gInfoWindow) {
-            setTimeout(() => {
+            const openWin = () => {
               gInfoWindow.setContent(buildPopupEl(item, day, color, idx + 1, prevItem));
               gInfoWindow.open({ anchor: marker, map: gMap });
-            }, 160);
+            };
+            if (instant) openWin();
+            else setTimeout(openWin, 120);
           }
         } else if (lMap) {
           const marker = lMarkerById.get(itemId);
-          lMap.flyTo([item.lat, item.lng], Math.max(lMap.getZoom(), targetZoom), { duration: 0.4 });
-          if (marker) setTimeout(() => marker.openPopup(), 200);
+          if (instant) {
+            lMap.setView([item.lat, item.lng], targetZoom, { animate: false });
+            if (marker) marker.openPopup();
+          } else {
+            lMap.flyTo([item.lat, item.lng], Math.max(lMap.getZoom(), targetZoom), { duration: 0.3 });
+            if (marker) setTimeout(() => marker.openPopup(), 160);
+          }
         }
       }
 
@@ -2341,6 +2750,7 @@
         }
         updatePinHighlights();
         updateStopNavLabel();
+        syncNavState();
         if (opts.panMap) focusItemOnMap(itemId);
       }
 
@@ -2368,11 +2778,16 @@
         strip.querySelectorAll('[data-day]').forEach(btn => {
           btn.addEventListener('click', () => {
             ui.activeDayId = btn.dataset.day;
+            if (ui.activeDayId !== 'all' && ui.selectedItemId) {
+              const sel = trip.items.find(it => it.id === ui.selectedItemId);
+              if (sel && sel.dayId !== ui.activeDayId) ui.selectedItemId = null;
+            }
             if (gInfoWindow) gInfoWindow.close();
             if (lMap) lMap.closePopup();
             renderDayStrip();
             renderTimeline();
             renderMap(true);
+            syncNavState();
           });
         });
       }
@@ -3083,10 +3498,521 @@
         });
         document.getElementById('btn-draw-route').addEventListener('click', drawSelectedRoute);
 
+        // Schedule Editor Modal
+        let editorDraft = null;
+        let editorDayId = 'day-1';
+        let editingItemId = null;
+
+        function closeEditorForm() {
+          editingItemId = null;
+          document.getElementById('editor-form').classList.remove('open');
+        }
+
+        function renderEditorModal() {
+          const tabsEl = document.getElementById('editor-day-tabs');
+          tabsEl.innerHTML = editorDraft.days.map((d, idx) => {
+            const color = DAY_COLORS[idx % DAY_COLORS.length];
+            const active = d.id === editorDayId ? 'active' : '';
+            return `<button type="button" class="day-pill ${active}" data-ed-day="${escapeHtml(d.id)}"><span class="day-dot" style="background:${color}"></span>${escapeHtml(d.short)}</button>`;
+          }).join('');
+          tabsEl.querySelectorAll('[data-ed-day]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              editorDayId = btn.dataset.edDay;
+              closeEditorForm();
+              renderEditorModal();
+            });
+          });
+
+          const dayObj = editorDraft.days.find(d => d.id === editorDayId) || editorDraft.days[0];
+          const dayItems = editorDraft.items.filter(it => it.dayId === editorDayId);
+          document.getElementById('editor-day-summary').textContent = `${dayObj.label} (${dayObj.short}) · 총 ${dayItems.length}개 일정`;
+
+          const listEl = document.getElementById('editor-list');
+          if (!dayItems.length) {
+            listEl.innerHTML = `<div class="info-box" style="text-align:center">이 날짜에 등록된 일정이 없습니다. '+ 일정 추가'를 눌러 추가해 보세요.</div>`;
+            return;
+          }
+          listEl.innerHTML = dayItems.map((it, idx) => `
+            <div class="editor-row">
+              <div class="editor-row-head">
+                <div class="editor-row-title">${idx + 1}. ${escapeHtml(it.title)}</div>
+                <div class="editor-mini-btns">
+                  <button type="button" class="editor-mini-btn" data-ed-up="${escapeHtml(it.id)}" ${idx === 0 ? 'disabled' : ''}>↑</button>
+                  <button type="button" class="editor-mini-btn" data-ed-down="${escapeHtml(it.id)}" ${idx === dayItems.length - 1 ? 'disabled' : ''}>↓</button>
+                  <button type="button" class="editor-mini-btn" data-ed-edit="${escapeHtml(it.id)}">수정</button>
+                  <button type="button" class="editor-mini-btn danger" data-ed-del="${escapeHtml(it.id)}">삭제</button>
+                </div>
+              </div>
+              <div class="editor-row-sub">${escapeHtml(it.timeRange)}${it.reservation ? ' · 📌 ' + escapeHtml(it.reservation) : ''}</div>
+            </div>
+          `).join('');
+
+          listEl.querySelectorAll('[data-ed-edit]').forEach(btn => {
+            btn.addEventListener('click', () => openEditorForm(btn.dataset.edEdit));
+          });
+          listEl.querySelectorAll('[data-ed-del]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const id = btn.dataset.edDel;
+              editorDraft.items = editorDraft.items.filter(x => x.id !== id);
+              if (editingItemId === id) closeEditorForm();
+              renderEditorModal();
+            });
+          });
+          listEl.querySelectorAll('[data-ed-up], [data-ed-down]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const isUp = btn.hasAttribute('data-ed-up');
+              const id = isUp ? btn.dataset.edUp : btn.dataset.edDown;
+              const indices = [];
+              editorDraft.items.forEach((x, i) => { if (x.dayId === editorDayId) indices.push(i); });
+              const pos = indices.findIndex(i => editorDraft.items[i].id === id);
+              const swapPos = isUp ? pos - 1 : pos + 1;
+              if (pos < 0 || swapPos < 0 || swapPos >= indices.length) return;
+              const a = indices[pos], b = indices[swapPos];
+              const tmp = editorDraft.items[a];
+              editorDraft.items[a] = editorDraft.items[b];
+              editorDraft.items[b] = tmp;
+              renderEditorModal();
+            });
+          });
+        }
+
+        function openEditorForm(itemId) {
+          const item = itemId ? editorDraft.items.find(x => x.id === itemId) : null;
+          editingItemId = item ? item.id : '__new__';
+          document.getElementById('editor-form-title').textContent = item ? '일정 수정' : '새 일정 추가';
+          document.getElementById('ed-time').value = item ? item.timeRange : '';
+          document.getElementById('ed-cat').value = item ? (item.category || 'etc') : 'food';
+          document.getElementById('ed-title').value = item ? item.title : '';
+          document.getElementById('ed-resv').value = item ? (item.reservation || '') : '';
+          document.getElementById('ed-memo').value = item ? (item.memo || '') : '';
+          const fallbackLat = editorDayId === 'day-2' ? 33.2798 : 33.5897;
+          const fallbackLng = editorDayId === 'day-2' ? 131.5003 : 130.4207;
+          document.getElementById('ed-lat').value = item ? item.lat : fallbackLat;
+          document.getElementById('ed-lng').value = item ? item.lng : fallbackLng;
+          document.getElementById('editor-form').classList.add('open');
+        }
+
+        function openEditorModal() {
+          document.getElementById('settings-modal').classList.remove('open');
+          editorDraft = JSON.parse(JSON.stringify(trip));
+          editorDayId = ui.activeDayId === 'all' ? editorDraft.days[0].id : ui.activeDayId;
+          closeEditorForm();
+          renderEditorModal();
+          document.getElementById('editor-modal').classList.add('open');
+        }
+
+        function applyTripUpdate(newTrip, persistLocal) {
+          trip = newTrip;
+          if (persistLocal) {
+            try { localStorage.setItem(TRIP_OVERRIDE_KEY, JSON.stringify(trip)); } catch (e) {}
+          }
+          if (gInfoWindow) gInfoWindow.close();
+          if (lMap) lMap.closePopup();
+          renderDayStrip();
+          renderTimeline();
+          renderMap(true);
+        }
+
+        // Web Crypto PBKDF2 + AES-256-GCM helpers for encrypted GitHub token
+        function bytesToB64(bytes) {
+          let bin = '';
+          for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+          return btoa(bin);
+        }
+        function b64ToBytes(b64) {
+          const bin = atob(b64);
+          const arr = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+          return arr;
+        }
+        function utf8ToB64(str) {
+          return bytesToB64(new TextEncoder().encode(str));
+        }
+        async function deriveAesKey(password, saltBytes) {
+          const baseKey = await crypto.subtle.importKey(
+            'raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']
+          );
+          return crypto.subtle.deriveKey(
+            { name: 'PBKDF2', salt: saltBytes, iterations: 150000, hash: 'SHA-256' },
+            baseKey,
+            { name: 'AES-GCM', length: 256 },
+            false,
+            ['encrypt', 'decrypt']
+          );
+        }
+        async function encryptTokenWithPassword(token, password) {
+          const salt = crypto.getRandomValues(new Uint8Array(16));
+          const iv = crypto.getRandomValues(new Uint8Array(12));
+          const key = await deriveAesKey(password, salt);
+          const cipherBuf = await crypto.subtle.encrypt(
+            { name: 'AES-GCM', iv }, key, new TextEncoder().encode(token)
+          );
+          return 'v1:' + bytesToB64(salt) + ':' + bytesToB64(iv) + ':' + bytesToB64(new Uint8Array(cipherBuf));
+        }
+        async function decryptTokenWithPassword(blob, password) {
+          const parts = String(blob || '').trim().split(':');
+          if (parts.length !== 4 || parts[0] !== 'v1') throw new Error('Invalid encrypted token');
+          const salt = b64ToBytes(parts[1]);
+          const iv = b64ToBytes(parts[2]);
+          const cipher = b64ToBytes(parts[3]);
+          const key = await deriveAesKey(password, salt);
+          const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, cipher);
+          return new TextDecoder().decode(plainBuf);
+        }
+
+        let authSuccessCallback = null;
+        function requestEditorAuth(onSuccess) {
+          if (!GITHUB_SYNC.encryptedToken || unlockedGithubToken) {
+            onSuccess();
+            return;
+          }
+          authSuccessCallback = onSuccess;
+          document.getElementById('auth-password-input').value = '';
+          const errEl = document.getElementById('auth-error-msg');
+          errEl.style.display = 'none';
+          errEl.textContent = '';
+          document.getElementById('auth-modal').classList.add('open');
+          setTimeout(() => document.getElementById('auth-password-input').focus(), 40);
+        }
+
+        async function verifyAuthPassword() {
+          const pw = document.getElementById('auth-password-input').value;
+          const errEl = document.getElementById('auth-error-msg');
+          if (!pw) {
+            errEl.textContent = '비밀번호를 입력해 주세요.';
+            errEl.style.display = 'block';
+            return;
+          }
+          try {
+            unlockedGithubToken = await decryptTokenWithPassword(GITHUB_SYNC.encryptedToken, pw);
+            document.getElementById('auth-modal').classList.remove('open');
+            showToast('🔓 편집 잠금이 해제되었습니다.');
+            const cb = authSuccessCallback;
+            authSuccessCallback = null;
+            if (cb) cb();
+          } catch (e) {
+            errEl.textContent = '비밀번호가 일치하지 않습니다.';
+            errEl.style.display = 'block';
+          }
+        }
+
+        document.getElementById('btn-close-auth').addEventListener('click', () => {
+          document.getElementById('auth-modal').classList.remove('open');
+        });
+        document.getElementById('btn-auth-cancel').addEventListener('click', () => {
+          document.getElementById('auth-modal').classList.remove('open');
+        });
+        document.getElementById('btn-auth-confirm').addEventListener('click', verifyAuthPassword);
+        document.getElementById('auth-password-input').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') verifyAuthPassword();
+        });
+
+        // Admin Encrypt Modal
+        document.getElementById('btn-open-encrypt').addEventListener('click', () => {
+          document.getElementById('settings-modal').classList.remove('open');
+          document.getElementById('enc-token').value = '';
+          document.getElementById('enc-password').value = '';
+          document.getElementById('enc-result-wrap').style.display = 'none';
+          document.getElementById('btn-enc-copy').style.display = 'none';
+          document.getElementById('encrypt-modal').classList.add('open');
+        });
+        document.getElementById('btn-close-encrypt').addEventListener('click', () => {
+          document.getElementById('encrypt-modal').classList.remove('open');
+        });
+        document.getElementById('encrypt-modal').addEventListener('click', (e) => {
+          if (e.target.id === 'encrypt-modal') e.target.classList.remove('open');
+        });
+        document.getElementById('btn-enc-generate').addEventListener('click', async () => {
+          const tok = document.getElementById('enc-token').value.trim();
+          const pw = document.getElementById('enc-password').value;
+          if (!tok) { showToast('GitHub 토큰을 입력해 주세요.'); return; }
+          if (!pw || pw.length < 4) { showToast('비밀번호를 4자 이상 입력해 주세요.'); return; }
+          const enc = await encryptTokenWithPassword(tok, pw);
+          document.getElementById('enc-result').value = enc;
+          document.getElementById('enc-result-wrap').style.display = 'flex';
+          document.getElementById('btn-enc-copy').style.display = 'inline-flex';
+          unlockedGithubToken = tok;
+          showToast('암호문이 생성되었습니다! 복사해서 index.html에 붙여넣으세요.');
+        });
+        document.getElementById('btn-enc-copy').addEventListener('click', async () => {
+          const val = document.getElementById('enc-result').value;
+          try {
+            await navigator.clipboard.writeText(val);
+            showToast('📋 암호문을 클립보드에 복사했습니다.');
+          } catch (e) {
+            document.getElementById('enc-result').select();
+            document.execCommand('copy');
+            showToast('📋 암호문을 복사했습니다.');
+          }
+        });
+
+        async function pushDataJsonToGithub(newTripObj) {
+          if (!unlockedGithubToken) {
+            if (GITHUB_SYNC.encryptedToken) {
+              requestEditorAuth(() => pushDataJsonToGithub(newTripObj));
+            } else {
+              showToast('먼저 설정 → [🔐 GitHub 토큰 암호화]로 토큰을 설정해 주세요.');
+            }
+            return;
+          }
+          const pushBtn = document.getElementById('btn-editor-github-push');
+          pushBtn.disabled = true;
+          pushBtn.textContent = '저장 중...';
+          const apiUrl = `https://api.github.com/repos/${GITHUB_SYNC.owner}/${GITHUB_SYNC.repo}/contents/${GITHUB_SYNC.path}`;
+          const headers = {
+            'Authorization': 'Bearer ' + unlockedGithubToken,
+            'Accept': 'application/vnd.github+json',
+            'Content-Type': 'application/json'
+          };
+          try {
+            let sha = null;
+            const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(GITHUB_SYNC.branch)}&t=${Date.now()}`, { headers });
+            if (getRes.ok) {
+              const meta = await getRes.json();
+              sha = meta.sha || null;
+            } else if (getRes.status !== 404) {
+              const errData = await getRes.json().catch(() => ({}));
+              throw new Error(errData.message || ('HTTP ' + getRes.status));
+            }
+
+            const body = {
+              message: 'Update travel schedule (data.json)',
+              content: utf8ToB64(JSON.stringify(newTripObj, null, 2) + '\n'),
+              branch: GITHUB_SYNC.branch
+            };
+            if (sha) body.sha = sha;
+
+            const putRes = await fetch(apiUrl, { method: 'PUT', headers, body: JSON.stringify(body) });
+            if (!putRes.ok) {
+              const errData = await putRes.json().catch(() => ({}));
+              throw new Error(errData.message || ('HTTP ' + putRes.status));
+            }
+
+            try { localStorage.removeItem(TRIP_OVERRIDE_KEY); } catch (e) {}
+            applyTripUpdate(JSON.parse(JSON.stringify(newTripObj)), false);
+            document.getElementById('editor-modal').classList.remove('open');
+            showToast('✅ GitHub에 저장 완료! 30~60초 후 전체 반영됩니다.');
+          } catch (err) {
+            showToast('GitHub 저장 실패: ' + (err.message || '토큰 권한을 확인해 주세요.'));
+          } finally {
+            pushBtn.disabled = false;
+            pushBtn.textContent = '☁️ GitHub 저장';
+          }
+        }
+
+        document.getElementById('btn-open-editor').addEventListener('click', () => {
+          document.getElementById('settings-modal').classList.remove('open');
+          requestEditorAuth(openEditorModal);
+        });
+        document.getElementById('btn-editor-github-push').addEventListener('click', () => {
+          pushDataJsonToGithub(editorDraft);
+        });
+        document.getElementById('btn-close-editor').addEventListener('click', () => {
+          document.getElementById('editor-modal').classList.remove('open');
+        });
+        document.getElementById('editor-modal').addEventListener('click', (e) => {
+          if (e.target.id === 'editor-modal') e.target.classList.remove('open');
+        });
+        document.getElementById('btn-editor-add').addEventListener('click', () => openEditorForm(null));
+        document.getElementById('btn-editor-form-cancel').addEventListener('click', closeEditorForm);
+
+        // Auto-find coordinates by place name (Google Places -> Nominatim fallback)
+        document.getElementById('btn-ed-search-coord').addEventListener('click', async () => {
+          const rawTitle = document.getElementById('ed-title').value.trim();
+          if (!rawTitle) { showToast('먼저 장소 / 제목을 입력해 주세요.'); return; }
+
+          // 1) Direct lat,lng or Google Maps URL pasted
+          const urlMatch = rawTitle.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || rawTitle.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
+          if (urlMatch) {
+            document.getElementById('ed-lat').value = Number(urlMatch[1]).toFixed(5);
+            document.getElementById('ed-lng').value = Number(urlMatch[2]).toFixed(5);
+            showToast('좌표를 자동으로 추출했습니다.');
+            return;
+          }
+
+          const btn = document.getElementById('btn-ed-search-coord');
+          btn.disabled = true;
+          btn.textContent = '검색 중...';
+          const isBeppu = editorDayId === 'day-2';
+          const city = isBeppu ? '벳푸' : '후쿠오카';
+          const cleanName = buildPlaceQuery({ title: rawTitle });
+
+          try {
+            let found = null;
+            if (window.google?.maps?.places?.Place?.searchByText) {
+              const { places } = await google.maps.places.Place.searchByText({
+                textQuery: cleanName + ' ' + city,
+                fields: ['displayName', 'location'],
+                locationBias: {
+                  center: isBeppu ? { lat: 33.285, lng: 131.49 } : { lat: 33.59, lng: 130.41 },
+                  radius: 12000
+                },
+                maxResultCount: 1,
+                language: 'ko'
+              });
+              const p = places && places[0];
+              if (p && p.location) {
+                found = {
+                  lat: typeof p.location.lat === 'function' ? p.location.lat() : p.location.lat,
+                  lng: typeof p.location.lng === 'function' ? p.location.lng() : p.location.lng,
+                  name: p.displayName || cleanName
+                };
+              }
+            }
+            if (!found) {
+              const res = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(cleanName + ' ' + (isBeppu ? 'Beppu Japan' : 'Fukuoka Japan')));
+              if (res.ok) {
+                const arr = await res.json();
+                if (arr && arr[0]) {
+                  found = { lat: parseFloat(arr[0].lat), lng: parseFloat(arr[0].lon), name: cleanName };
+                }
+              }
+            }
+            if (found && Number.isFinite(found.lat) && Number.isFinite(found.lng)) {
+              document.getElementById('ed-lat').value = found.lat.toFixed(5);
+              document.getElementById('ed-lng').value = found.lng.toFixed(5);
+              showToast(`📍 '${found.name}' 좌표를 찾았습니다!`);
+            } else {
+              showToast('장소를 찾지 못했습니다. [지도에서 찍기]를 이용해 보세요.');
+            }
+          } catch (err) {
+            showToast('검색 중 오류가 발생했습니다. [지도에서 찍기]를 이용해 보세요.');
+          } finally {
+            btn.disabled = false;
+            btn.textContent = '🔍 좌표 찾기';
+          }
+        });
+
+        // Pick coordinate directly on map
+        let pickListenerG = null;
+        let pickListenerL = null;
+        function stopMapPick(reopenModal) {
+          document.getElementById('pick-map-banner').classList.remove('open');
+          if (pickListenerG && window.google?.maps?.event) {
+            google.maps.event.removeListener(pickListenerG);
+            pickListenerG = null;
+          }
+          if (pickListenerL && lMap) {
+            lMap.off('click', pickListenerL);
+            pickListenerL = null;
+          }
+          if (reopenModal) document.getElementById('editor-modal').classList.add('open');
+        }
+
+        document.getElementById('btn-cancel-pick-map').addEventListener('click', () => stopMapPick(true));
+        document.getElementById('btn-ed-pick-map').addEventListener('click', () => {
+          document.getElementById('editor-modal').classList.remove('open');
+          document.getElementById('pick-map-banner').classList.add('open');
+
+          const applyPicked = (lat, lng) => {
+            document.getElementById('ed-lat').value = Number(lat).toFixed(5);
+            document.getElementById('ed-lng').value = Number(lng).toFixed(5);
+            stopMapPick(true);
+            showToast(`📍 위치 선택 완료 (${Number(lat).toFixed(4)}, ${Number(lng).toFixed(4)})`);
+          };
+
+          if (isGoogleActive() && gMap) {
+            pickListenerG = gMap.addListener('click', (e) => {
+              if (e.latLng) applyPicked(e.latLng.lat(), e.latLng.lng());
+            });
+          } else if (lMap) {
+            pickListenerL = (e) => {
+              if (e.latlng) applyPicked(e.latlng.lat, e.latlng.lng);
+            };
+            lMap.once('click', pickListenerL);
+          } else {
+            stopMapPick(true);
+            showToast('지도가 아직 로딩 중입니다.');
+          }
+        });
+
+        document.getElementById('btn-editor-form-apply').addEventListener('click', () => {
+          const title = document.getElementById('ed-title').value.trim();
+          if (!title) { showToast('장소 / 제목을 입력해 주세요.'); return; }
+          const lat = parseFloat(document.getElementById('ed-lat').value);
+          const lng = parseFloat(document.getElementById('ed-lng').value);
+          const payload = {
+            id: editingItemId === '__new__' ? ('item-' + Date.now()) : editingItemId,
+            dayId: editorDayId,
+            timeRange: document.getElementById('ed-time').value.trim() || '시간 미정',
+            title,
+            category: document.getElementById('ed-cat').value || 'etc',
+            lat: Number.isFinite(lat) ? lat : 33.5897,
+            lng: Number.isFinite(lng) ? lng : 130.4207,
+            memo: document.getElementById('ed-memo').value.trim(),
+            reservation: document.getElementById('ed-resv').value.trim()
+          };
+          if (editingItemId === '__new__') {
+            editorDraft.items.push(payload);
+          } else {
+            const idx = editorDraft.items.findIndex(x => x.id === editingItemId);
+            if (idx >= 0) editorDraft.items[idx] = payload;
+          }
+          closeEditorForm();
+          renderEditorModal();
+          showToast('항목이 수정되었습니다. 아래 [적용]을 눌러 저장하세요.');
+        });
+
+        document.getElementById('btn-editor-save').addEventListener('click', () => {
+          applyTripUpdate(JSON.parse(JSON.stringify(editorDraft)), true);
+          document.getElementById('editor-modal').classList.remove('open');
+          showToast('일정을 저장했습니다.');
+        });
+
+        document.getElementById('btn-editor-export').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(editorDraft, null, 2)], { type: 'application/json;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'data.json';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          showToast('data.json 파일을 다운로드했습니다.');
+        });
+
+        document.getElementById('btn-editor-import').addEventListener('click', () => {
+          document.getElementById('editor-file-input').click();
+        });
+        document.getElementById('editor-file-input').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(String(reader.result));
+              if (!parsed || !Array.isArray(parsed.days) || !Array.isArray(parsed.items)) {
+                showToast('올바른 data.json 형식이 아닙니다.');
+                return;
+              }
+              editorDraft = parsed;
+              closeEditorForm();
+              renderEditorModal();
+              showToast('data.json을 불러왔습니다. [적용]을 눌러 반영하세요.');
+            } catch (err) {
+              showToast('JSON 파일을 읽는 중 오류가 발생했습니다.');
+            }
+          };
+          reader.readAsText(file, 'utf-8');
+          e.target.value = '';
+        });
+
+        document.getElementById('btn-editor-reset').addEventListener('click', async () => {
+          try { localStorage.removeItem(TRIP_OVERRIDE_KEY); } catch (e) {}
+          const fresh = await fetchBaseTripData();
+          editorDraft = JSON.parse(JSON.stringify(fresh));
+          applyTripUpdate(fresh, false);
+          closeEditorForm();
+          renderEditorModal();
+          showToast('서버 data.json 원본으로 복원했습니다.');
+        });
+
         document.addEventListener('keydown', (e) => {
           if (e.key === 'Escape') {
             document.getElementById('directions-modal').classList.remove('open');
             document.getElementById('settings-modal').classList.remove('open');
+            document.getElementById('editor-modal').classList.remove('open');
             if (ui.prepOpen) {
               ui.prepOpen = false;
               renderPrepChecklist();
@@ -3112,9 +4038,37 @@
         }
       }
 
-      document.addEventListener('DOMContentLoaded', () => {
-        trip = JSON.parse(document.getElementById('trip-data').textContent);
+      async function fetchBaseTripData() {
+        try {
+          const res = await fetch('./data.json?t=' + Date.now(), { cache: 'no-store' });
+          if (res.ok) {
+            const json = await res.json();
+            if (json && Array.isArray(json.days) && Array.isArray(json.items)) return json;
+          }
+        } catch (err) {
+          // file:// 로컬 실행 시 인라인 fallback 사용
+        }
+        return JSON.parse(document.getElementById('trip-data').textContent);
+      }
+
+      async function loadTripData() {
+        const base = await fetchBaseTripData();
+        try {
+          const overrideRaw = localStorage.getItem(TRIP_OVERRIDE_KEY);
+          if (overrideRaw) {
+            const parsed = JSON.parse(overrideRaw);
+            if (parsed && Array.isArray(parsed.days) && Array.isArray(parsed.items)) {
+              return parsed;
+            }
+          }
+        } catch (e) {}
+        return base;
+      }
+
+      document.addEventListener('DOMContentLoaded', async () => {
+        trip = await loadTripData();
         loadChecks();
+        restoreNavState();
         mountShell();
         applyDefaultSheetSize();
         initResizers();
@@ -3124,6 +4078,11 @@
         });
         renderDayStrip();
         renderTimeline();
+        syncNavState();
+        if (ui.selectedItemId) {
+          const card = document.querySelector(`.item-card[data-item-id="${CSS.escape(ui.selectedItemId)}"]`);
+          if (card) card.scrollIntoView({ behavior: 'auto', block: 'center' });
+        }
         initMaps();
       });
     })();

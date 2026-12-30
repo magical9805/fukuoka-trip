@@ -1,0 +1,243 @@
+{
+  "tripId": "fukuoka-beppu-2027-01-clean-v3",
+  "title": "후쿠오카 · 벳푸 4박 5일",
+  "subtitle": "1/27(수)~1/31(일) · 성인 5인 가족여행",
+  "googleMapsApiKey": "AIzaSyDz1vYOxbCR2gySabIuSQE9hhpZtenQDqI",
+  "days": [
+    { "id": "day-1", "label": "1일 차", "short": "1/27(수)", "title": "하카타 & 나카스 → 벳푸" },
+    { "id": "day-2", "label": "2일 차", "short": "1/28(목)", "title": "벳푸 온천순례" },
+    { "id": "day-3", "label": "3일 차", "short": "1/29(금)", "title": "벳푸 → 하카타 & 기온" },
+    { "id": "day-4", "label": "4일 차", "short": "1/30(토)", "title": "텐진 & 오호리공원" },
+    { "id": "day-5", "label": "5일 차", "short": "1/31(일)", "title": "나카스 & 귀국" }
+  ],
+  "prepTips": [
+    { "id": "prep-1", "text": "현금 준비: 벳푸 카메노이 버스용 1,000엔권, 요도바시 4층 로피아 마트(현금 전용)" },
+    { "id": "prep-2", "text": "여권 실물 지참: 돈키호테 · 스미요시슈한 등 면세 쇼핑 필수" },
+    { "id": "prep-3", "text": "사케 패킹용 에어캡 · 보냉백 (5인 면세 한도 최대 10병 / 인당 2병·2L 이하)" },
+    { "id": "prep-4", "text": "이동 팁: 성인 5인 기준 택시 이동 시 항상 2대(3명 + 2명) 탑승" },
+    { "id": "prep-5", "text": "JR 기차 예매 완료: 1/27(수) 15:00 하카타→벳푸 · 1/29(금) 10:20 벳푸→하카타" }
+  ],
+  "items": [
+    {
+      "id": "item-101", "dayId": "day-1", "timeRange": "09:00 ~ 10:15",
+      "title": "후쿠오카 공항 도착 → 하카타역 짐 보관", "category": "transport",
+      "lat": 33.5844, "lng": 130.4441,
+      "memo": "성인 5인 기준 택시 2대(또는 지하철) 이동, 코인락커·수하물 보관소 이용",
+      "reservation": ""
+    },
+    {
+      "id": "item-102", "dayId": "day-1", "timeRange": "10:15 ~ 10:40",
+      "title": "후르츠가든 신선 (후르츠산도)", "category": "cafe",
+      "lat": 33.5897, "lng": 130.4207,
+      "memo": "하카타 데이토스 1층에서 열차 간식용 후르츠산도 구매",
+      "reservation": ""
+    },
+    {
+      "id": "item-103", "dayId": "day-1", "timeRange": "10:45 ~ 12:00",
+      "title": "초콜릿 샵 본점 & 돈키호테 나카스점", "category": "shopping",
+      "lat": 33.5971, "lng": 130.4080,
+      "memo": "택시 2대(또는 지하철)로 나카스 이동, 온천용 물품 위주 가벼운 쇼핑",
+      "reservation": ""
+    },
+    {
+      "id": "item-104", "dayId": "day-1", "timeRange": "12:00 ~ 13:15",
+      "title": "[점심] 히츠마부시 빈쵸 나카스점", "category": "food",
+      "lat": 33.5956, "lng": 130.4062,
+      "memo": "하카타자 니시긴 빌딩 1층 (11:30~12:30 사이 탄력 이용)",
+      "reservation": "12:00 (5인) · 공식 온라인 사전 예약 필수"
+    },
+    {
+      "id": "item-105", "dayId": "day-1", "timeRange": "13:20 ~ 14:20",
+      "title": "카부토야 커피 (Kabutoya)", "category": "cafe",
+      "lat": 33.6005, "lng": 130.4050,
+      "memo": "핸드드립 커피로 여유롭게 식후 휴식 후 14:30 전 하카타역 출발",
+      "reservation": ""
+    },
+    {
+      "id": "item-106", "dayId": "day-1", "timeRange": "14:25 ~ 15:00",
+      "title": "하카타역 복귀 및 JR 기차 탑승", "category": "transport",
+      "lat": 33.5897, "lng": 130.4207,
+      "memo": "보관해 둔 캐리어 회수 후 15:00 벳푸행 열차 출발 (후르츠산도 간식 타임)",
+      "reservation": "예매 완료 · 1/27(수) 15:00 하카타 → 벳푸"
+    },
+    {
+      "id": "item-107", "dayId": "day-1", "timeRange": "17:00 ~",
+      "title": "스기노이 호텔 체크인 및 온천", "category": "stay",
+      "lat": 33.2831, "lng": 131.4757,
+      "memo": "벳푸역 서쪽 출구 무료 셔틀버스 이용, 석식 뷔페 및 온천 휴식",
+      "reservation": ""
+    },
+
+    {
+      "id": "item-201", "dayId": "day-2", "timeRange": "10:30 ~ 11:15",
+      "title": "벳푸역 방면 이동", "category": "transport",
+      "lat": 33.2795, "lng": 131.5003,
+      "memo": "스기노이 호텔 무료 셔틀버스(또는 택시 2대) 이용",
+      "reservation": ""
+    },
+    {
+      "id": "item-202", "dayId": "day-2", "timeRange": "11:15 ~ 12:30",
+      "title": "[점심] 토요츠네 본점 & 기타하마 공원", "category": "food",
+      "lat": 33.2798, "lng": 131.5070,
+      "memo": "특선 텐동·토리텐 정식 식사 후 바로 앞 해변 공원에서 가족사진 촬영",
+      "reservation": ""
+    },
+    {
+      "id": "item-203", "dayId": "day-2", "timeRange": "12:45 ~ 15:15",
+      "title": "우미 지고쿠(바다지옥) & 가마도 지옥", "category": "sight",
+      "lat": 33.3168, "lng": 131.4687,
+      "memo": "기타하마 버스센터에서 카메노이 버스(24·20·16번 등, 현금 1,000엔권 준비) 탑승 후 '우미지고쿠마에' 하차",
+      "reservation": ""
+    },
+    {
+      "id": "item-204", "dayId": "day-2", "timeRange": "15:30 ~",
+      "title": "스기노이 호텔 복귀 및 온천 휴식", "category": "stay",
+      "lat": 33.2831, "lng": 131.4757,
+      "memo": "온천 입구에서 택시 2대(약 10~15분) 복귀, 타나유 노천탕 및 아쿠아가든 이용",
+      "reservation": ""
+    },
+
+    {
+      "id": "item-300", "dayId": "day-3", "timeRange": "10:20 ~ 12:15",
+      "title": "벳푸역 JR 기차 탑승 → 하카타역 이동", "category": "transport",
+      "lat": 33.2795, "lng": 131.5003,
+      "memo": "10:20 벳푸역 출발 → 하카타역 도착",
+      "reservation": "예매 완료 · 1/29(금) 10:20 벳푸 → 하카타"
+    },
+    {
+      "id": "item-301", "dayId": "day-3", "timeRange": "12:15 ~ 12:40",
+      "title": "미쓰이 가든 호텔 후쿠오카 기온 (짐 보관)", "category": "stay",
+      "lat": 33.5866, "lng": 130.4163,
+      "memo": "하카타역에서 도보 약 7분 이동, 체크인 수속 및 캐리어 5개 프런트 보관",
+      "reservation": ""
+    },
+    {
+      "id": "item-302", "dayId": "day-3", "timeRange": "12:40 ~ 13:15",
+      "title": "후루후루 하카타 (Full Full)", "category": "cafe",
+      "lat": 33.5899, "lng": 130.4126,
+      "memo": "호텔 길 건너편 위치, 갓 구운 명란바게트 구매 후 가볍게 맛보기",
+      "reservation": ""
+    },
+    {
+      "id": "item-303", "dayId": "day-3", "timeRange": "13:30 ~ 14:40",
+      "title": "[점심] 쇼쿠도 오완 (食堂 おわん)", "category": "food",
+      "lat": 33.5955, "lng": 130.4112,
+      "memo": "1인 도나베 솥밥 일일 정식",
+      "reservation": "13:30 (5인) · 테이블체크 온라인 예약 (비고란: 다시마키 타마고 추가 문의)"
+    },
+    {
+      "id": "item-304", "dayId": "day-3", "timeRange": "14:45 ~ 17:10",
+      "title": "캐널시티 하카타", "category": "shopping",
+      "lat": 33.5898, "lng": 130.4108,
+      "memo": "식사 후 도보 약 7분 이동, 쇼핑 및 정시 분수쇼 관람",
+      "reservation": ""
+    },
+    {
+      "id": "item-305", "dayId": "day-3", "timeRange": "17:30 ~ 19:00",
+      "title": "[저녁] 스시 긴메세이 하카타", "category": "food",
+      "lat": 33.5915, "lng": 130.4171,
+      "memo": "스시 오마카세 · 호텔 닛코 후쿠오카 2층",
+      "reservation": "17:30 첫 타임 (5인) · 온라인 또는 전화 사전 예약 필수"
+    },
+    {
+      "id": "item-306", "dayId": "day-3", "timeRange": "19:10 ~ 20:50",
+      "title": "로피아 마트 & 스미요시슈한 하카타역점", "category": "shopping",
+      "lat": 33.5882, "lng": 130.4217,
+      "memo": "요도바시 4층 로피아(20:00 마감, 현금 전용) → 역 1층 주판점(21:00 마감, 여권 지참)",
+      "reservation": ""
+    },
+    {
+      "id": "item-307", "dayId": "day-3", "timeRange": "21:00 ~ 21:50",
+      "title": "기온 호텔 복귀 및 휴식", "category": "stay",
+      "lat": 33.5866, "lng": 130.4163,
+      "memo": "객실에 구매한 사케·쇼핑 짐 보관 후 재정비",
+      "reservation": ""
+    },
+    {
+      "id": "item-308", "dayId": "day-3", "timeRange": "22:00 ~",
+      "title": "[야식] 야키토리 하레루야", "category": "food",
+      "lat": 33.5847, "lng": 130.4150,
+      "memo": "24:00 마감",
+      "reservation": "22:00 (5인) · 전화 예약 +81 92-272-1708 (16:00~17:15 통화 권장)"
+    },
+
+    {
+      "id": "item-401", "dayId": "day-4", "timeRange": "10:30 ~ 11:00",
+      "title": "기온 호텔 출발 → 텐진 이마이즈미 이동", "category": "transport",
+      "lat": 33.5866, "lng": 130.4163,
+      "memo": "택시 2대(약 10분) 또는 지하철(1일 승차권 640엔 활용) 이용",
+      "reservation": ""
+    },
+    {
+      "id": "item-402", "dayId": "day-4", "timeRange": "11:00 ~ 12:15",
+      "title": "[점심] 히키니쿠토코메 (이마이즈미)", "category": "food",
+      "lat": 33.5878, "lng": 130.3996,
+      "memo": "숯불 함바그",
+      "reservation": "11:00 또는 11:30 (5인) · 공식 온라인 티켓 예약 (방문 전월 1일 오픈)"
+    },
+    {
+      "id": "item-403", "dayId": "day-4", "timeRange": "12:20 ~ 13:30",
+      "title": "오니기리 고리짱 & 토모조에 본점", "category": "shopping",
+      "lat": 33.5870, "lng": 130.4073,
+      "memo": "간식용 오니기리 포장 후 하루요시 방면 주판점에서 사케 구매",
+      "reservation": ""
+    },
+    {
+      "id": "item-404", "dayId": "day-4", "timeRange": "13:30 ~ 14:15",
+      "title": "호텔 사케 보관 → 오호리 공원 이동", "category": "transport",
+      "lat": 33.5866, "lng": 130.4163,
+      "memo": "택시 2대로 기온 호텔에 사케 보관 후 기온역에서 지하철 공항선(4정거장) 탑승",
+      "reservation": ""
+    },
+    {
+      "id": "item-405", "dayId": "day-4", "timeRange": "14:15 ~ 16:00",
+      "title": "오호리 공원 산책 및 티타임", "category": "sight",
+      "lat": 33.5861, "lng": 130.3764,
+      "memo": "호수 산책 및 공원 내 카페에서 커피·오니기리 휴식",
+      "reservation": ""
+    },
+    {
+      "id": "item-406", "dayId": "day-4", "timeRange": "16:00 ~ 17:45",
+      "title": "텐진 지하상가 · 링고 애플파이 · 빵 스톡", "category": "shopping",
+      "lat": 33.5916, "lng": 130.4041,
+      "memo": "지하철로 텐진역 이동 후 쇼핑 및 베이커리(빵 스톡 19:00 마감) 방문",
+      "reservation": ""
+    },
+    {
+      "id": "item-407", "dayId": "day-4", "timeRange": "18:00 ~ 20:00",
+      "title": "[저녁] 토노가와 후쿠오카 텐진점", "category": "food",
+      "lat": 33.5929, "lng": 130.3968,
+      "memo": "철판 오코노미야키 · 야키소바",
+      "reservation": "18:00 (5인) · 전화 예약 +81 92-715-6554 (16:30~17:45 통화 권장)"
+    },
+    {
+      "id": "item-408", "dayId": "day-4", "timeRange": "20:30 ~",
+      "title": "나카스 강변 산책 및 호텔 복귀", "category": "sight",
+      "lat": 33.5904, "lng": 130.4071,
+      "memo": "나카스 강변 야경 산책 후 기온 호텔 대욕장에서 피로 회복",
+      "reservation": ""
+    },
+
+    {
+      "id": "item-501", "dayId": "day-5", "timeRange": "08:45 ~ 10:00",
+      "title": "[아침] 이치란 본사 총본점", "category": "food",
+      "lat": 33.5932, "lng": 130.4046,
+      "memo": "기온 호텔에서 도보 약 8~10분, 대기가 짧은 아침 시간대 라멘 식사",
+      "reservation": ""
+    },
+    {
+      "id": "item-502", "dayId": "day-5", "timeRange": "10:00 ~ 11:15",
+      "title": "사케 위탁수하물 패킹 및 체크아웃", "category": "stay",
+      "lat": 33.5866, "lng": 130.4163,
+      "memo": "사케 병 에어캡·옷가지로 감싸 캐리어 중앙 배치 (5인 면세 한도 최대 10병 / 인당 2병·2L 이하)",
+      "reservation": ""
+    },
+    {
+      "id": "item-503", "dayId": "day-5", "timeRange": "11:20 ~ 13:00",
+      "title": "후쿠오카 공항 이동 및 귀국", "category": "transport",
+      "lat": 33.5844, "lng": 130.4441,
+      "memo": "호텔 앞에서 택시 2대로 국제선 터미널 직행(약 15~20분 소요), 13:00 항공편 출발",
+      "reservation": ""
+    }
+  ]
+}
