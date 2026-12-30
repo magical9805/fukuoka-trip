@@ -569,6 +569,13 @@
       z-index: 2;
       flex-shrink: 0;
     }
+    .order-badge.is-waypoint {
+      width: 11px;
+      height: 11px;
+      margin-top: 6px;
+      border: 2px solid #fff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    }
 
     .timeline-line {
       width: 2px;
@@ -1069,6 +1076,20 @@
       justify-content: center;
       flex-shrink: 0;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+    }
+    .lp-num.is-waypoint {
+      width: 10px;
+      height: 10px;
+      font-size: 0;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.24);
+    }
+    .liquid-pin.is-waypoint-pin.state-collapsed {
+      padding: 2px;
+      transform-origin: center center;
+    }
+    .liquid-pin-anchor.is-waypoint-anchor.is-collapsed {
+      transform: translate(-50%, -50%) scale(var(--pin-scale, 1));
+      transform-origin: center center;
     }
     .lp-pill-title {
       font-size: 11px;
@@ -2009,7 +2030,7 @@
         etc:       { label: '기타', icon: '📌', bg: '#F3F4F6', fg: '#374151' }
       };
 
-      const APP_VERSION = 'v1.12.11';
+      const APP_VERSION = 'v1.13.1';
       const CHECK_STORAGE_KEY = 'fukuoka_beppu_2027_checks_v2';
       const ENGINE_STORAGE_KEY = 'fukuoka_beppu_2027_engine_v2';
       const SETTINGS_STORAGE_KEY = 'fukuoka_beppu_2027_settings_v1';
@@ -2378,6 +2399,10 @@
                       <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--text-primary);cursor:pointer">
                         <input type="checkbox" id="ed-show-photo" checked style="width:15px;height:15px;accent-color:var(--accent)" />
                         <span>🖼️ 핀 사진 표시</span>
+                      </label>
+                      <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--text-primary);cursor:pointer">
+                        <input type="checkbox" id="ed-waypoint" style="width:15px;height:15px;accent-color:var(--accent)" />
+                        <span>• 경유지 (작은 점)</span>
                       </label>
                     </div>
                     <button type="button" class="btn btn-primary" id="btn-editor-form-apply">항목 반영</button>
@@ -3024,21 +3049,22 @@
         if (st === 'detail') populateLiquidPhoto(pinEl, item);
       }
 
-      function buildUnifiedPinEl(item, day, color, orderNum) {
+      function buildUnifiedPinEl(item, day, color, displayNum) {
         const cat = CATEGORIES[item.category] || CATEGORIES.etc;
+        const isWp = Boolean(item.waypoint);
         const shortName = String(item.title || '').replace(/^\[[^\]]+\]\s*/, '').trim();
         const gmapsUrl = getPlaceMapsUrl(item);
         const gpsDirUrl = getPlaceDirUrl(item);
 
         const anchor = document.createElement('div');
-        anchor.className = 'liquid-pin-anchor';
+        anchor.className = 'liquid-pin-anchor' + (isWp ? ' is-waypoint-anchor' : '');
         anchor.dataset.itemId = item.id;
         anchor.innerHTML = `
-          <div class="liquid-pin">
+          <div class="liquid-pin${isWp ? ' is-waypoint-pin' : ''}">
             <div class="lp-head">
-              <span class="lp-num" style="background:${color}">${orderNum}</span>
+              <span class="lp-num${isWp ? ' is-waypoint' : ''}" style="background:${color}">${isWp ? '' : displayNum}</span>
               <span class="lp-pill-title">${escapeHtml(shortName)}</span>
-              <button type="button" class="lp-close" data-lp-close title="숫자 핀으로 접기">✕</button>
+              <button type="button" class="lp-close" data-lp-close title="접기">✕</button>
             </div>
             <div class="lp-detail">
               <div class="lp-meta-row">
@@ -3090,12 +3116,13 @@
           }
         });
 
-        applyPinVisualState(anchor, item, orderNum);
+        applyPinVisualState(anchor, item, displayNum);
         return anchor;
       }
 
-      function createGoogleLiquidPin(map, latLng, item, day, color, orderNum) {
-        const anchor = buildUnifiedPinEl(item, day, color, orderNum);
+      function createGoogleLiquidPin(map, latLng, item, day, color, orderNum, displayNum) {
+        const anchor = buildUnifiedPinEl(item, day, color, displayNum);
+        applyPinVisualState(anchor, item, orderNum);
         class LiquidPinOverlay extends google.maps.OverlayView {
           constructor() {
             super();
@@ -3163,13 +3190,15 @@
             }));
           }
 
+          let visibleSeq = 0;
           items.forEach((item, idx) => {
             const lat = item.lat, lng = item.lng;
             bounds.extend({ lat: item.lat, lng: item.lng });
             countTotal += 1;
 
             const orderNum = idx + 1;
-            const ov = createGoogleLiquidPin(gMap, { lat, lng }, item, day, color, orderNum);
+            const displayNum = item.waypoint ? null : ++visibleSeq;
+            const ov = createGoogleLiquidPin(gMap, { lat, lng }, item, day, color, orderNum, displayNum);
             gMarkers.push(ov);
             gMarkerById.set(item.id, ov);
           });
@@ -3209,11 +3238,14 @@
             }).addTo(lRoutesLayer);
           }
 
+          let visibleSeq = 0;
           items.forEach((item, idx) => {
             const lat = item.lat, lng = item.lng;
             coords.push([item.lat, item.lng]);
             const orderNum = idx + 1;
-            const anchorEl = buildUnifiedPinEl(item, day, color, orderNum);
+            const displayNum = item.waypoint ? null : ++visibleSeq;
+            const anchorEl = buildUnifiedPinEl(item, day, color, displayNum);
+            applyPinVisualState(anchorEl, item, orderNum);
 
             const icon = L.divIcon({
               className: 'liquid-leaflet-icon',
@@ -3295,7 +3327,7 @@
       }
 
       function getVisibleItems() {
-        return getVisibleDays().flatMap(d => getDayItems(d.id));
+        return getVisibleDays().flatMap(d => getDayItems(d.id).filter(it => !it.waypoint));
       }
 
       function updateStopNavLabel() {
@@ -3436,8 +3468,10 @@
               <div class="timeline-list">
           `;
 
-          items.forEach((item, idx) => {
+          let visibleSeq = 0;
+          items.filter(it => !it.waypoint).forEach((item) => {
             const cat = CATEGORIES[item.category] || CATEGORIES.etc;
+            const displayNum = ++visibleSeq;
             const done = checkedSet.has(item.id);
             const selected = ui.selectedItemId === item.id;
             const gmapsUrl = getPlaceMapsUrl(item);
@@ -3445,7 +3479,7 @@
             html += `
               <div class="item-row">
                 <div class="timeline-rail">
-                  <div class="order-badge" style="background:${color}">${idx + 1}</div>
+                  <div class="order-badge" style="background:${color}">${displayNum}</div>
                   <div class="timeline-line"></div>
                 </div>
                 <article class="item-card ${selected ? 'selected' : ''} ${done ? 'done' : ''}" data-item-id="${escapeHtml(item.id)}">
@@ -4129,10 +4163,13 @@
             listEl.innerHTML = `<div class="info-box" style="text-align:center">이 날짜에 등록된 일정이 없습니다. '+ 일정 추가'를 눌러 추가해 보세요.</div>`;
             return;
           }
-          listEl.innerHTML = dayItems.map((it, idx) => `
+          let edSeq = 0;
+          listEl.innerHTML = dayItems.map((it, idx) => {
+            const prefix = it.waypoint ? '•' : `${++edSeq}.`;
+            return `
             <div class="editor-row">
               <div class="editor-row-head">
-                <div class="editor-row-title">${idx + 1}. ${escapeHtml(it.title)}</div>
+                <div class="editor-row-title">${prefix} ${escapeHtml(it.title)}</div>
                 <div class="editor-mini-btns">
                   <button type="button" class="editor-mini-btn" data-ed-up="${escapeHtml(it.id)}" ${idx === 0 ? 'disabled' : ''}>↑</button>
                   <button type="button" class="editor-mini-btn" data-ed-down="${escapeHtml(it.id)}" ${idx === dayItems.length - 1 ? 'disabled' : ''}>↓</button>
@@ -4140,9 +4177,10 @@
                   <button type="button" class="editor-mini-btn danger" data-ed-del="${escapeHtml(it.id)}">삭제</button>
                 </div>
               </div>
-              <div class="editor-row-sub">${escapeHtml(it.timeRange)}${it.reservation ? ' · 📌 ' + escapeHtml(it.reservation) : ''}</div>
+              <div class="editor-row-sub">${escapeHtml(it.timeRange)}${it.waypoint ? ' · 경유지' : ''}${it.reservation ? ' · 📌 ' + escapeHtml(it.reservation) : ''}</div>
             </div>
-          `).join('');
+          `;
+          }).join('');
 
           listEl.querySelectorAll('[data-ed-edit]').forEach(btn => {
             btn.addEventListener('click', () => openEditorForm(btn.dataset.edEdit));
@@ -4188,6 +4226,7 @@
           document.getElementById('ed-lat').value = item ? item.lat : fallbackLat;
           document.getElementById('ed-lng').value = item ? item.lng : fallbackLng;
           document.getElementById('ed-show-photo').checked = item ? (item.showPhoto !== false) : true;
+          document.getElementById('ed-waypoint').checked = Boolean(item && item.waypoint);
           document.getElementById('editor-form').classList.add('open');
         }
 
@@ -4553,7 +4592,8 @@
             lng: Number.isFinite(lng) ? lng : 130.4207,
             memo: document.getElementById('ed-memo').value.trim(),
             reservation: document.getElementById('ed-resv').value.trim(),
-            showPhoto: document.getElementById('ed-show-photo').checked
+            showPhoto: document.getElementById('ed-show-photo').checked,
+            waypoint: document.getElementById('ed-waypoint').checked
           };
           placePhotoCache.delete(payload.id);
           savePlacesCache();
