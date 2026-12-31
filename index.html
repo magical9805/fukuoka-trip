@@ -2327,7 +2327,7 @@
         etc:       { label: '기타', icon: '📌', bg: '#F3F4F6', fg: '#374151' }
       };
 
-      const APP_VERSION = 'v0.1.24';
+      const APP_VERSION = 'v0.1.25';
       const CHECK_STORAGE_KEY = 'fukuoka_beppu_2027_checks_v2';
       const ENGINE_STORAGE_KEY = 'fukuoka_beppu_2027_engine_v2';
       const SETTINGS_STORAGE_KEY = 'fukuoka_beppu_2027_settings_v1';
@@ -2501,6 +2501,9 @@
         const params = new URLSearchParams(window.location.search);
         let dayId = params.get('viewDay') || params.get('day') || '';
         let itemId = params.get('item') || '';
+        if (dayId || itemId) {
+          try { history.replaceState(null, '', window.location.pathname); } catch (e) {}
+        }
         const now = new Date();
         const todayKey = `${now.getMonth() + 1}/${now.getDate()}`;
         const todayDayId = findTodayDayId();
