@@ -2119,7 +2119,7 @@
         etc:       { label: '기타', icon: '📌', bg: '#F3F4F6', fg: '#374151' }
       };
 
-      const APP_VERSION = 'v0.1.16';
+      const APP_VERSION = 'v0.1.18';
       const CHECK_STORAGE_KEY = 'fukuoka_beppu_2027_checks_v2';
       const ENGINE_STORAGE_KEY = 'fukuoka_beppu_2027_engine_v2';
       const SETTINGS_STORAGE_KEY = 'fukuoka_beppu_2027_settings_v1';
@@ -4083,22 +4083,16 @@
         });
 
         btn.addEventListener('pointermove', (e) => {
-          if (pid !== e.pointerId || snappedFold) return;
+          if (pid !== e.pointerId) return;
           const dy = startY - e.clientY;
           if (!moved && Math.abs(dy) < 6) return;
           moved = true;
 
-          const defaultH = getDefaultSheetH();
+          const minH = 46;
           const maxH = Math.max(200, window.innerHeight - 76);
           const nextH = startH + dy;
+          const clampedH = Math.max(minH, Math.min(maxH, nextH));
 
-          if (dy < 0 && nextH < defaultH - 12) {
-            snappedFold = true;
-            setFolded(true);
-            return;
-          }
-
-          const clampedH = Math.max(defaultH, Math.min(maxH, nextH));
           ui.timelineFolded = false;
           sidebar.classList.remove('timeline-folded');
           sidebar.style.height = Math.round(clampedH) + 'px';
@@ -4115,12 +4109,10 @@
             setFolded(!ui.timelineFolded);
             return;
           }
-          if (!snappedFold && !ui.timelineFolded) {
-            const curH = sidebar.getBoundingClientRect().height;
-            if (curH < getDefaultSheetH() - 6) {
-              setFolded(true);
-              return;
-            }
+          const curH = sidebar.getBoundingClientRect().height;
+          if (curH < getDefaultSheetH() - 24) {
+            setFolded(true);
+            return;
           }
           invalidateMapSize();
         }
@@ -4586,9 +4578,10 @@
               throw new Error(errData.message || ('HTTP ' + getRes.status));
             }
 
+            const payloadObj = { ...newTripObj, updatedAt: Date.now() };
             const body = {
               message: 'Update travel schedule (data.json)',
-              content: utf8ToB64(JSON.stringify(newTripObj, null, 2) + '\n'),
+              content: utf8ToB64(JSON.stringify(payloadObj, null, 2) + '\n'),
               branch: GITHUB_SYNC.branch
             };
             if (sha) body.sha = sha;
@@ -4600,7 +4593,7 @@
             }
 
             try { localStorage.removeItem(TRIP_OVERRIDE_KEY); } catch (e) {}
-            applyTripUpdate(JSON.parse(JSON.stringify(newTripObj)), false);
+            applyTripUpdate(JSON.parse(JSON.stringify(payloadObj)), false);
             document.getElementById('editor-modal').classList.remove('open');
             showToast('✅ GitHub에 저장 완료! 30~60초 후 전체 반영됩니다.');
           } catch (err) {
@@ -4837,7 +4830,7 @@
         });
 
         document.getElementById('btn-editor-save').addEventListener('click', () => {
-          applyTripUpdate(JSON.parse(JSON.stringify(editorDraft)), true);
+          applyTripUpdate({ ...JSON.parse(JSON.stringify(editorDraft)), updatedAt: Date.now() }, true);
           document.getElementById('editor-modal').classList.remove('open');
           showToast('일정을 저장했습니다.');
         });
@@ -4956,6 +4949,13 @@
           if (overrideRaw) {
             const parsed = JSON.parse(overrideRaw);
             if (parsed && Array.isArray(parsed.days) && Array.isArray(parsed.items)) {
+              const baseTs = Number(base.updatedAt || 0);
+              const localTs = Number(parsed.updatedAt || 0);
+              // If GitHub data.json is newer than local draft, discard stale local draft automatically
+              if (baseTs > localTs) {
+                localStorage.removeItem(TRIP_OVERRIDE_KEY);
+                return base;
+              }
               return parsed;
             }
           }
