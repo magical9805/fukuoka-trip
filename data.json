@@ -196,12 +196,12 @@
       "timeRange": "12:15 ~ 13:30",
       "title": "[점심] 다이치노 우동",
       "category": "food",
-      "lat": 33.5913,
-      "lng": 130.4222,
-      "searchQuery": "다이치노 우동 하카타역",
+      "lat": 33.5909,
+      "lng": 130.41795,
       "memo": "하카타역 아사히빌딩 지하 2층, 쫀득한 우엉튀김 우동",
       "reservation": "",
-      "showPhoto": true
+      "showPhoto": true,
+      "waypoint": false
     },
     {
       "id": "item-302",
