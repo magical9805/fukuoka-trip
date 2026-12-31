@@ -2327,12 +2327,13 @@
         etc:       { label: '기타', icon: '📌', bg: '#F3F4F6', fg: '#374151' }
       };
 
-      const APP_VERSION = 'v0.1.22';
+      const APP_VERSION = 'v0.1.23';
       const CHECK_STORAGE_KEY = 'fukuoka_beppu_2027_checks_v2';
       const ENGINE_STORAGE_KEY = 'fukuoka_beppu_2027_engine_v2';
       const SETTINGS_STORAGE_KEY = 'fukuoka_beppu_2027_settings_v1';
       const TRIP_OVERRIDE_KEY = 'fukuoka_beppu_2027_trip_override_v1';
       const NAV_STATE_KEY = 'fukuoka_beppu_nav_state_v1';
+      const LAST_DAY_STORAGE_KEY = 'fukuoka_beppu_last_day_v1';
       const PLACES_CACHE_KEY = 'fukuoka_beppu_places_cache_v2';
       const PLACES_CACHE_TTL_MS = 14 * 24 * 60 * 60 * 1000;
 
@@ -2466,6 +2467,7 @@
           title: itemTitle
         };
         try { sessionStorage.setItem(NAV_STATE_KEY, JSON.stringify(state)); } catch (e) {}
+        try { if (ui.activeDayId) localStorage.setItem(LAST_DAY_STORAGE_KEY, ui.activeDayId); } catch (e) {}
 
         const btn = document.getElementById('btn-open-guidebook');
         if (btn) {
@@ -2478,6 +2480,19 @@
           const qs = params.toString();
           btn.href = qs ? `./template.html?${qs}` : './template.html';
         }
+      }
+
+      function findTodayDayId() {
+        const now = new Date();
+        const m = now.getMonth() + 1;
+        const d = now.getDate();
+        for (const day of (trip.days || [])) {
+          const match = String(day.short || '').match(/(\d{1,2})\s*\/\s*(\d{1,2})/);
+          if (match && Number(match[1]) === m && Number(match[2]) === d) {
+            return day.id;
+          }
+        }
+        return '';
       }
 
       function restoreNavState() {
@@ -2494,8 +2509,24 @@
             }
           } catch (e) {}
         }
+        // Fresh open: auto-select today's trip day if within travel dates, else fall back to last viewed day or Day 1
+        if (!dayId && !itemId) {
+          const todayDayId = findTodayDayId();
+          if (todayDayId) {
+            dayId = todayDayId;
+          } else {
+            try {
+              const lastDay = localStorage.getItem(LAST_DAY_STORAGE_KEY);
+              if (lastDay && (lastDay === 'all' || trip.days.some(d => d.id === lastDay))) {
+                dayId = lastDay;
+              }
+            } catch (e) {}
+          }
+        }
         if (dayId && (dayId === 'all' || trip.days.some(d => d.id === dayId))) {
           ui.activeDayId = dayId;
+        } else if (trip.days && trip.days.length) {
+          ui.activeDayId = trip.days[0].id;
         }
         if (itemId && trip.items.some(it => it.id === itemId)) {
           ui.selectedItemId = itemId;
