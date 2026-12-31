@@ -2018,6 +2018,15 @@
     }
 
     @media (max-width: 640px) {
+      .map-controls-overlay { left: 8px; right: 8px; gap: 5px; }
+      .map-btn-group { gap: 4px; }
+      .map-pill-btn { padding: 6px 8px; font-size: 11px; gap: 3px; }
+      .map-pill-btn.icon-only { width: 31px; height: 31px; font-size: 13.5px; }
+      .map-pill-btn.icon-only svg { width: 14px; height: 14px; }
+      .map-search-pill { width: 31px; height: 31px; }
+      .map-search-trigger { width: 29px; height: 29px; }
+      .map-search-trigger svg { width: 14px; height: 14px; }
+      .map-search-results { left: 8px; width: calc(100vw - 52px); }
       .footer-sub { display: none; }
       .sidebar-scroll { padding: 8px 9px; gap: 9px; }
       .item-card { padding: 9px 11px; }
@@ -2318,7 +2327,7 @@
         etc:       { label: '기타', icon: '📌', bg: '#F3F4F6', fg: '#374151' }
       };
 
-      const APP_VERSION = 'v0.1.21';
+      const APP_VERSION = 'v0.1.22';
       const CHECK_STORAGE_KEY = 'fukuoka_beppu_2027_checks_v2';
       const ENGINE_STORAGE_KEY = 'fukuoka_beppu_2027_engine_v2';
       const SETTINGS_STORAGE_KEY = 'fukuoka_beppu_2027_settings_v1';
