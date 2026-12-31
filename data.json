@@ -271,10 +271,14 @@
       "timeRange": "21:00 ~ 21:50",
       "title": "기온 호텔 복귀 및 휴식",
       "category": "stay",
-      "lat": 33.5866,
-      "lng": 130.4163,
+      "lat": 33.59043,
+      "lng": 130.41354,
       "memo": "객실에 구매한 사케·쇼핑 짐 보관 후 재정비",
-      "reservation": ""
+      "reservation": "",
+      "searchQuery": "미쓰이가든 호텔 후쿠오카",
+      "mapsUrl": "https://maps.google.com/?cid=12044263983146824153&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgBIAA&hl=ko&gl=JP&source=apiv3",
+      "showPhoto": true,
+      "waypoint": false
     },
     {
       "id": "item-308",
