@@ -874,7 +874,7 @@
         const row = heartRoutes[idx];
         if (!row) return;
         const routeEl = row.querySelector('.heart-route');
-        const dayItems = trip.items.filter(x => x.dayId === d.id);
+        const dayItems = trip.items.filter(x => x.dayId === d.id && !x.waypoint);
         if (routeEl && dayItems.length) {
           routeEl.textContent = dayItems
             .map(x => String(x.title || '').replace(/^[[^]]+]s*/, '').split('(')[0].trim())
@@ -886,7 +886,7 @@
       trip.days.forEach((d) => {
         const pages = Array.from(document.querySelectorAll('.page[data-day="' + d.id + '"]'));
         if (!pages.length) return;
-        const dayItems = trip.items.filter(x => x.dayId === d.id);
+        const dayItems = trip.items.filter(x => x.dayId === d.id && !x.waypoint);
         const origCounts = pages.map(p => p.querySelectorAll('.stop').length);
         const origTotal = origCounts.reduce((a, b) => a + b, 0);
 
@@ -913,7 +913,7 @@
       });
 
       // 3) P14 Reservations & Train banner
-      const reserved = trip.items.filter(x => x.reservation && String(x.reservation).trim());
+      const reserved = trip.items.filter(x => !x.waypoint && x.reservation && String(x.reservation).trim());
       const trainItems = reserved.filter(x => x.category === 'transport');
       const placeItems = reserved.filter(x => x.category !== 'transport');
 
@@ -1002,13 +1002,28 @@
       } catch (e) {}
 
       if (!liveTrip && window.location.protocol !== 'file:') {
-        try {
-          const res = await fetch('./data.json?t=' + Date.now(), { cache: 'no-store' });
-          if (res.ok) {
-            const parsed = await res.json();
-            if (parsed && Array.isArray(parsed.days) && Array.isArray(parsed.items)) liveTrip = parsed;
-          }
-        } catch (e) {}
+        const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+        if (!isLocal) {
+          try {
+            const ghRes = await fetch('https://api.github.com/repos/magical9805/fukuoka-trip/contents/data.json?ref=main&t=' + Date.now(), {
+              headers: { 'Accept': 'application/vnd.github.raw+json' },
+              cache: 'no-store'
+            });
+            if (ghRes.ok) {
+              const parsed = await ghRes.json();
+              if (parsed && Array.isArray(parsed.days) && Array.isArray(parsed.items)) liveTrip = parsed;
+            }
+          } catch (e) {}
+        }
+        if (!liveTrip) {
+          try {
+            const res = await fetch('./data.json?t=' + Date.now(), { cache: 'no-store' });
+            if (res.ok) {
+              const parsed = await res.json();
+              if (parsed && Array.isArray(parsed.days) && Array.isArray(parsed.items)) liveTrip = parsed;
+            }
+          } catch (e) {}
+        }
       }
 
       if (liveTrip) hydrateFromTrip(liveTrip);

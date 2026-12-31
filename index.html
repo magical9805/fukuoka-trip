@@ -980,6 +980,7 @@
     }
     .liquid-pin-anchor.is-detail {
       z-index: 950 !important;
+      transform: translate(-50%, -100%) scale(var(--detail-scale, 1));
     }
     .leaflet-marker-icon.liquid-leaflet-icon {
       background: transparent !important;
@@ -2118,7 +2119,7 @@
         etc:       { label: '기타', icon: '📌', bg: '#F3F4F6', fg: '#374151' }
       };
 
-      const APP_VERSION = 'v1.14.5';
+      const APP_VERSION = 'v0.1.15';
       const CHECK_STORAGE_KEY = 'fukuoka_beppu_2027_checks_v2';
       const ENGINE_STORAGE_KEY = 'fukuoka_beppu_2027_engine_v2';
       const SETTINGS_STORAGE_KEY = 'fukuoka_beppu_2027_settings_v1';
@@ -2467,11 +2468,15 @@
                     <input type="text" id="ed-title" placeholder="일정에 표시할 제목 입력" />
                   </div>
                   <div class="form-field">
-                    <label for="ed-search-query">좌표 검색 키워드 (선택 · 제목과 별도)</label>
+                    <label for="ed-search-query">좌표 검색 키워드 (선택 · data.json 저장)</label>
                     <div style="display:flex;gap:6px">
                       <input type="text" id="ed-search-query" placeholder="가게명 입력 (예: 빵 스톡) 또는 위도,경도" style="flex:1" />
-                      <button type="button" class="btn" id="btn-ed-search-coord" style="padding:6px 9px;font-size:11.5px;flex-shrink:0">🔍 좌표 찾기</button>
+                      <button type="button" class="btn" id="btn-ed-search-coord" style="padding:6px 9px;font-size:11.5px;flex-shrink:0">🔍 좌표·링크 찾기</button>
                     </div>
+                  </div>
+                  <div class="form-field">
+                    <label for="ed-maps-url">구글맵 링크 (자동 저장 · 직접 붙여넣기 가능)</label>
+                    <input type="text" id="ed-maps-url" placeholder="🔍 검색 시 자동 입력 (또는 maps.app.goo.gl 링크 직접 입력)" />
                   </div>
                   <div class="form-field">
                     <label for="ed-resv">예약 메모 (선택)</label>
@@ -2644,10 +2649,13 @@
 
       function syncPopupScale(z) {
         if (typeof z !== 'number' || isNaN(z)) return;
-        const baseZ = window.innerWidth <= 640 ? 13 : 14;
-        const scale = z >= baseZ ? 1 : Math.max(0.68, Math.pow(0.88, baseZ - z));
-        document.documentElement.style.setProperty('--iw-scale', scale.toFixed(3));
-        document.documentElement.style.setProperty('--pin-scale', scale.toFixed(3));
+        const pinBaseZ = window.innerWidth <= 640 ? 14 : 15;
+        const detailBaseZ = window.innerWidth <= 640 ? 14.5 : 16;
+        const pinScale = z >= pinBaseZ ? 1 : Math.max(0.72, Math.pow(0.90, pinBaseZ - z));
+        const detailScale = z >= detailBaseZ ? 1 : Math.max(0.16, Math.pow(0.62, detailBaseZ - z));
+        document.documentElement.style.setProperty('--iw-scale', detailScale.toFixed(3));
+        document.documentElement.style.setProperty('--pin-scale', pinScale.toFixed(3));
+        document.documentElement.style.setProperty('--detail-scale', detailScale.toFixed(3));
       }
 
       function initMaps() {
@@ -2780,6 +2788,9 @@
       }
 
       function buildPlaceQuery(item) {
+        if (item && item.searchQuery && String(item.searchQuery).trim()) {
+          return String(item.searchQuery).trim();
+        }
         let q = String(item.title || '')
           .replace(/^\[[^\]]+\]\s*/, '')
           .split(/\s*(?:→|&|·)\s*/)[0]
@@ -2791,6 +2802,9 @@
       }
 
       function getPlaceMapsUrl(item, placeData) {
+        if (item && item.mapsUrl && String(item.mapsUrl).trim()) {
+          return String(item.mapsUrl).trim();
+        }
         const d = placeData !== undefined ? placeData : placePhotoCache.get(item.id);
         if (d && d.googleMapsURI) return d.googleMapsURI;
         if (d && d.placeId) {
@@ -4342,7 +4356,8 @@
           document.getElementById('ed-time').value = item ? item.timeRange : '';
           document.getElementById('ed-cat').value = item ? (item.category || 'etc') : 'food';
           document.getElementById('ed-title').value = item ? item.title : '';
-          document.getElementById('ed-search-query').value = '';
+          document.getElementById('ed-search-query').value = item ? (item.searchQuery || '') : '';
+          document.getElementById('ed-maps-url').value = item ? (item.mapsUrl || '') : '';
           document.getElementById('ed-resv').value = item ? (item.reservation || '') : '';
           document.getElementById('ed-memo').value = item ? (item.memo || '') : '';
           const fallbackLat = editorDayId === 'day-2' ? 33.2798 : 33.5897;
@@ -4675,7 +4690,7 @@
             if (window.google?.maps?.places?.Place?.searchByText) {
               const { places } = await google.maps.places.Place.searchByText({
                 textQuery: cleanName + ' ' + city,
-                fields: ['displayName', 'location'],
+                fields: ['id', 'displayName', 'location', 'googleMapsURI'],
                 locationBias: {
                   center: isBeppu ? { lat: 33.285, lng: 131.49 } : { lat: 33.59, lng: 130.41 },
                   radius: 12000
@@ -4685,10 +4700,14 @@
               });
               const p = places && places[0];
               if (p && p.location) {
+                const mapsUri = p.googleMapsURI || (p.id
+                  ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.displayName || cleanName)}&query_place_id=${encodeURIComponent(p.id)}`
+                  : '');
                 found = {
                   lat: typeof p.location.lat === 'function' ? p.location.lat() : p.location.lat,
                   lng: typeof p.location.lng === 'function' ? p.location.lng() : p.location.lng,
-                  name: p.displayName || cleanName
+                  name: p.displayName || cleanName,
+                  mapsUrl: mapsUri
                 };
               }
             }
@@ -4697,14 +4716,20 @@
               if (res.ok) {
                 const arr = await res.json();
                 if (arr && arr[0]) {
-                  found = { lat: parseFloat(arr[0].lat), lng: parseFloat(arr[0].lon), name: cleanName };
+                  found = {
+                    lat: parseFloat(arr[0].lat),
+                    lng: parseFloat(arr[0].lon),
+                    name: cleanName,
+                    mapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(cleanName + ' ' + city)}`
+                  };
                 }
               }
             }
             if (found && Number.isFinite(found.lat) && Number.isFinite(found.lng)) {
               document.getElementById('ed-lat').value = found.lat.toFixed(5);
               document.getElementById('ed-lng').value = found.lng.toFixed(5);
-              showToast(`📍 '${found.name}' 좌표를 찾았습니다!`);
+              if (found.mapsUrl) document.getElementById('ed-maps-url').value = found.mapsUrl;
+              showToast(`📍 '${found.name}' 좌표와 구글맵 링크를 찾았습니다!`);
             } else {
               showToast('장소를 찾지 못했습니다. [지도에서 찍기]를 이용해 보세요.');
             }
@@ -4712,7 +4737,7 @@
             showToast('검색 중 오류가 발생했습니다. [지도에서 찍기]를 이용해 보세요.');
           } finally {
             btn.disabled = false;
-            btn.textContent = '🔍 좌표 찾기';
+            btn.textContent = '🔍 좌표·링크 찾기';
           }
         };
         document.getElementById('btn-ed-search-coord').addEventListener('click', runCoordSearch);
@@ -4778,6 +4803,8 @@
             lng: Number.isFinite(lng) ? lng : 130.4207,
             memo: document.getElementById('ed-memo').value.trim(),
             reservation: document.getElementById('ed-resv').value.trim(),
+            searchQuery: document.getElementById('ed-search-query').value.trim(),
+            mapsUrl: document.getElementById('ed-maps-url').value.trim(),
             showPhoto: document.getElementById('ed-show-photo').checked,
             waypoint: document.getElementById('ed-waypoint').checked
           };
@@ -4880,6 +4907,21 @@
       }
 
       async function fetchBaseTripData() {
+        const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.protocol === 'file:';
+        // Online (GitHub Pages): read directly from GitHub Contents API for 0-second live updates without waiting for Pages rebuild!
+        if (!isLocal) {
+          try {
+            const apiUrl = `https://api.github.com/repos/${GITHUB_SYNC.owner}/${GITHUB_SYNC.repo}/contents/${GITHUB_SYNC.path}?ref=${encodeURIComponent(GITHUB_SYNC.branch)}&t=${Date.now()}`;
+            const headers = { 'Accept': 'application/vnd.github.raw+json' };
+            const tok = unlockedRefreshToken || unlockedGithubToken;
+            if (tok) headers['Authorization'] = 'Bearer ' + tok;
+            const res = await fetch(apiUrl, { headers, cache: 'no-store' });
+            if (res.ok) {
+              const json = await res.json();
+              if (json && Array.isArray(json.days) && Array.isArray(json.items)) return json;
+            }
+          } catch (err) {}
+        }
         try {
           const res = await fetch('./data.json?t=' + Date.now(), { cache: 'no-store' });
           if (res.ok) {
