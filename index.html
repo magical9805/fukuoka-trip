@@ -2327,7 +2327,7 @@
         etc:       { label: '기타', icon: '📌', bg: '#F3F4F6', fg: '#374151' }
       };
 
-      const APP_VERSION = 'v0.1.23';
+      const APP_VERSION = 'v0.1.24';
       const CHECK_STORAGE_KEY = 'fukuoka_beppu_2027_checks_v2';
       const ENGINE_STORAGE_KEY = 'fukuoka_beppu_2027_engine_v2';
       const SETTINGS_STORAGE_KEY = 'fukuoka_beppu_2027_settings_v1';
@@ -2459,12 +2459,14 @@
             itemTitle = item.title || '';
           }
         }
+        const now = new Date();
         const state = {
           dayId: ui.activeDayId,
           targetDayId: dayForState,
           itemId: ui.selectedItemId || '',
           stopIndex,
-          title: itemTitle
+          title: itemTitle,
+          todayKey: `${now.getMonth() + 1}/${now.getDate()}`
         };
         try { sessionStorage.setItem(NAV_STATE_KEY, JSON.stringify(state)); } catch (e) {}
         try { if (ui.activeDayId) localStorage.setItem(LAST_DAY_STORAGE_KEY, ui.activeDayId); } catch (e) {}
@@ -2499,20 +2501,24 @@
         const params = new URLSearchParams(window.location.search);
         let dayId = params.get('viewDay') || params.get('day') || '';
         let itemId = params.get('item') || '';
+        const now = new Date();
+        const todayKey = `${now.getMonth() + 1}/${now.getDate()}`;
+        const todayDayId = findTodayDayId();
+
         if (!dayId && !itemId) {
+          let savedSession = null;
           try {
             const raw = sessionStorage.getItem(NAV_STATE_KEY);
-            if (raw) {
-              const s = JSON.parse(raw);
-              if (s.dayId) dayId = s.dayId;
-              if (s.itemId) itemId = s.itemId;
-            }
+            if (raw) savedSession = JSON.parse(raw);
           } catch (e) {}
-        }
-        // Fresh open: auto-select today's trip day if within travel dates, else fall back to last viewed day or Day 1
-        if (!dayId && !itemId) {
-          const todayDayId = findTodayDayId();
-          if (todayDayId) {
+
+          // If today is a trip day and we haven't already initialized for today in this tab, auto-select today!
+          if (todayDayId && (!savedSession || savedSession.todayKey !== todayKey)) {
+            dayId = todayDayId;
+          } else if (savedSession && (savedSession.dayId || savedSession.itemId)) {
+            if (savedSession.dayId) dayId = savedSession.dayId;
+            if (savedSession.itemId) itemId = savedSession.itemId;
+          } else if (todayDayId) {
             dayId = todayDayId;
           } else {
             try {
