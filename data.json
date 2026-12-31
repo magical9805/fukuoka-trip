@@ -127,6 +127,8 @@
       "category": "cafe",
       "lat": 33.59608,
       "lng": 130.40387,
+      "searchQuery": "Kabutoya Coffee Fukuoka",
+      "mapsUrl": "https://maps.google.com/?cid=8040489547132007179",
       "memo": "핸드드립 커피로 여유롭게 식후 휴식 후 14:30 전 하카타역 출발",
       "reservation": "",
       "showPhoto": true,
@@ -196,12 +198,12 @@
       "timeRange": "12:15 ~ 13:30",
       "title": "[점심] 다이치노 우동",
       "category": "food",
-      "lat": 33.5909,
-      "lng": 130.41795,
+      "lat": 33.5913,
+      "lng": 130.4222,
+      "searchQuery": "다이치노 우동 하카타역",
       "memo": "하카타역 아사히빌딩 지하 2층, 쫀득한 우엉튀김 우동",
       "reservation": "",
-      "showPhoto": true,
-      "waypoint": false
+      "showPhoto": true
     },
     {
       "id": "item-302",
@@ -269,12 +271,10 @@
       "timeRange": "21:00 ~ 21:50",
       "title": "기온 호텔 복귀 및 휴식",
       "category": "stay",
-      "lat": 33.59043,
-      "lng": 130.41354,
+      "lat": 33.5866,
+      "lng": 130.4163,
       "memo": "객실에 구매한 사케·쇼핑 짐 보관 후 재정비",
-      "reservation": "",
-      "showPhoto": true,
-      "waypoint": false
+      "reservation": ""
     },
     {
       "id": "item-308",
@@ -396,8 +396,10 @@
       "category": "stay",
       "lat": 33.59043,
       "lng": 130.41354,
+      "searchQuery": "미쓰이 가든 호텔 후쿠오카 기온",
       "memo": "사케 병 에어캡·옷가지로 감싸 캐리어 중앙 배치 (5인 면세 한도 최대 10병 / 인당 2병·2L 이하)",
-      "reservation": ""
+      "reservation": "",
+      "showPhoto": false
     },
     {
       "id": "item-503",
