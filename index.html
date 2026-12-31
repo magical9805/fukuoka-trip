@@ -2119,13 +2119,13 @@
         etc:       { label: '기타', icon: '📌', bg: '#F3F4F6', fg: '#374151' }
       };
 
-      const APP_VERSION = 'v0.1.15';
+      const APP_VERSION = 'v0.1.16';
       const CHECK_STORAGE_KEY = 'fukuoka_beppu_2027_checks_v2';
       const ENGINE_STORAGE_KEY = 'fukuoka_beppu_2027_engine_v2';
       const SETTINGS_STORAGE_KEY = 'fukuoka_beppu_2027_settings_v1';
       const TRIP_OVERRIDE_KEY = 'fukuoka_beppu_2027_trip_override_v1';
       const NAV_STATE_KEY = 'fukuoka_beppu_nav_state_v1';
-      const PLACES_CACHE_KEY = 'fukuoka_beppu_places_cache_v1';
+      const PLACES_CACHE_KEY = 'fukuoka_beppu_places_cache_v2';
       const PLACES_CACHE_TTL_MS = 14 * 24 * 60 * 60 * 1000;
 
       const GITHUB_SYNC = {
@@ -2811,6 +2811,9 @@
           const name = d.displayName || buildPlaceQuery(item);
           return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name)}&query_place_id=${encodeURIComponent(d.placeId)}`;
         }
+        if (d === null && Number.isFinite(item.lat) && Number.isFinite(item.lng)) {
+          return `https://www.google.com/maps/search/?api=1&query=${item.lat},${item.lng}`;
+        }
         const city = item.lng > 131 ? '벳푸' : '후쿠오카';
         return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(buildPlaceQuery(item) + ' ' + city)}`;
       }
@@ -2821,6 +2824,9 @@
         if (d && d.placeId) {
           const name = d.displayName || buildPlaceQuery(item);
           return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(name)}&destination_place_id=${encodeURIComponent(d.placeId)}&travelmode=${mode}`;
+        }
+        if (d === null && Number.isFinite(item.lat) && Number.isFinite(item.lng)) {
+          return `https://www.google.com/maps/dir/?api=1&destination=${item.lat},${item.lng}&travelmode=${mode}`;
         }
         const city = item.lng > 131 ? '벳푸' : '후쿠오카';
         return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(buildPlaceQuery(item) + ' ' + city)}&travelmode=${mode}`;
@@ -2858,14 +2864,23 @@
           const textQuery = buildPlaceQuery(item);
           const { places } = await google.maps.places.Place.searchByText({
             textQuery,
-            // Pro tier (5,000 free/mo) - omits Enterprise 'rating' field to save quota
-            fields: ['id', 'displayName', 'photos', 'googleMapsURI'],
+            // Pro tier (5,000 free/mo) + location for 2km mismatch guardrail
+            fields: ['id', 'displayName', 'location', 'photos', 'googleMapsURI'],
             locationBias: { center: { lat: item.lat, lng: item.lng }, radius: 600 },
             maxResultCount: 1,
             language: 'ko'
           });
           const place = places && places[0];
           if (place) {
+            if (place.location && Number.isFinite(item.lat) && Number.isFinite(item.lng)) {
+              const pLat = typeof place.location.lat === 'function' ? place.location.lat() : place.location.lat;
+              const pLng = typeof place.location.lng === 'function' ? place.location.lng() : place.location.lng;
+              if (Number.isFinite(pLat) && Number.isFinite(pLng) && calcKm(item.lat, item.lng, pLat, pLng) > 2.0) {
+                placePhotoCache.set(item.id, null);
+                savePlacesCache();
+                return null;
+              }
+            }
             const urls = (place.photos && place.photos.length > 0)
               ? place.photos.slice(0, 3).map(p => p.getURI({ maxWidth: 480 }))
               : [];
@@ -2881,7 +2896,7 @@
             return result;
           }
         } catch (err) {
-          // Silently fall back to name-based Google Maps URL if Places API is unavailable
+          // Silently fall back to coordinate/name-based Google Maps URL if Places API is unavailable
         }
         placePhotoCache.set(item.id, null);
         savePlacesCache();
