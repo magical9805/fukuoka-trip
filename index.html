@@ -94,7 +94,10 @@
     }
 
     .map-btn-group {
+      flex: 1;
+      min-width: 0;
       display: flex;
+      align-items: center;
       gap: 6px;
       pointer-events: auto;
       flex-wrap: nowrap;
@@ -118,7 +121,16 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      transition: transform 0.14s, background 0.15s;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: transform 0.14s, background 0.15s, opacity 0.2s ease;
+    }
+    .map-btn-group.search-open {
+      gap: 0;
+      overflow: hidden;
+    }
+    .map-btn-group.search-open > .map-pill-btn {
+      display: none !important;
     }
     .map-pill-btn:hover { background: rgba(255, 255, 255, 0.78); transform: translateY(-1px); }
     .map-pill-btn:active { transform: scale(0.97); }
@@ -221,7 +233,8 @@
     }
     .map-search-pill:hover { background: rgba(255, 255, 255, 0.78); }
     .map-search-pill.open {
-      width: 248px;
+      width: 100%;
+      max-width: 440px;
       background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(14px) saturate(140%);
       -webkit-backdrop-filter: blur(14px) saturate(140%);
@@ -1924,7 +1937,8 @@
         justify-content: space-between;
       }
       .map-search-pill.open {
-        width: min(240px, calc(100vw - 64px));
+        width: 100%;
+        max-width: none;
       }
       .map-search-pill input { font-size: 15px; }
       .map-search-results {
@@ -2304,7 +2318,7 @@
         etc:       { label: '기타', icon: '📌', bg: '#F3F4F6', fg: '#374151' }
       };
 
-      const APP_VERSION = 'v0.1.20';
+      const APP_VERSION = 'v0.1.21';
       const CHECK_STORAGE_KEY = 'fukuoka_beppu_2027_checks_v2';
       const ENGINE_STORAGE_KEY = 'fukuoka_beppu_2027_engine_v2';
       const SETTINGS_STORAGE_KEY = 'fukuoka_beppu_2027_settings_v1';
@@ -5108,28 +5122,34 @@
           });
         }
 
+        const searchBtnGroup = searchBox ? searchBox.closest('.map-btn-group') : null;
+        function setSearchOpen(open) {
+          if (!searchBox) return;
+          searchBox.classList.toggle('open', open);
+          if (searchBtnGroup) searchBtnGroup.classList.toggle('search-open', open);
+          if (!open) searchResultsEl.classList.remove('open');
+        }
+
         if (searchToggleBtn && searchBox) {
           searchToggleBtn.addEventListener('click', () => {
             const isOpen = searchBox.classList.contains('open');
             if (!isOpen) {
-              searchBox.classList.add('open');
+              setSearchOpen(true);
               setTimeout(() => searchInput && searchInput.focus(), 140);
             } else if (searchInput.value.trim()) {
               runMapSearch();
             } else {
-              searchBox.classList.remove('open');
-              searchResultsEl.classList.remove('open');
+              setSearchOpen(false);
             }
           });
         }
         document.getElementById('btn-run-search').addEventListener('click', runMapSearch);
         searchInput.addEventListener('keydown', (e) => {
           if (e.key === 'Enter') { e.preventDefault(); runMapSearch(); }
-          if (e.key === 'Escape') { searchBox.classList.remove('open'); searchResultsEl.classList.remove('open'); }
+          if (e.key === 'Escape') { setSearchOpen(false); }
         });
         document.getElementById('btn-close-search').addEventListener('click', () => {
-          searchBox.classList.remove('open');
-          searchResultsEl.classList.remove('open');
+          setSearchOpen(false);
           searchInput.value = '';
         });
         if (clearSearchBtn) {
