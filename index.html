@@ -108,8 +108,8 @@
       background: rgba(255, 255, 255, 0.56);
       backdrop-filter: blur(3px) saturate(115%);
       -webkit-backdrop-filter: blur(3px) saturate(115%);
-      border: 1px solid rgba(255, 255, 255, 0.80);
-      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
       border-radius: 999px;
       padding: 7px 13px;
       font-size: 12.5px;
@@ -200,6 +200,183 @@
     }
     body.desktop-folded .map-controls-overlay {
       left: 14px;
+    }
+
+    /* Inline Expandable Search Pill (Left of 🗺️ 전체) */
+    .map-search-pill {
+      display: inline-flex;
+      align-items: center;
+      height: 34px;
+      width: 34px;
+      padding: 0;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.56);
+      backdrop-filter: blur(3px) saturate(115%);
+      -webkit-backdrop-filter: blur(3px) saturate(115%);
+      border: 1px solid rgba(255, 255, 255, 0.80);
+      box-shadow: none;
+      overflow: hidden;
+      flex-shrink: 0;
+      transition: width 0.30s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease;
+    }
+    .map-search-pill:hover { background: rgba(255, 255, 255, 0.78); }
+    .map-search-pill.open {
+      width: 248px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(14px) saturate(140%);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+      box-shadow: none;
+    }
+    .map-search-trigger {
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      padding: 0;
+    }
+    .map-search-trigger svg { width: 15px; height: 15px; display: block; }
+    .map-search-pill input {
+      flex: 1;
+      min-width: 0;
+      width: 0;
+      opacity: 0;
+      border: none;
+      background: transparent;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      outline: none;
+      padding: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease 0.06s;
+    }
+    .map-search-pill.open input {
+      width: auto;
+      opacity: 1;
+      padding: 0 4px 0 2px;
+      pointer-events: auto;
+    }
+    .map-search-pill input::placeholder { color: var(--text-muted); font-weight: 500; }
+    .map-search-go, .map-search-close {
+      opacity: 0;
+      width: 0;
+      padding: 0;
+      margin: 0;
+      border: none;
+      overflow: hidden;
+      pointer-events: none;
+      flex-shrink: 0;
+      transition: opacity 0.18s ease, width 0.22s ease;
+    }
+    .map-search-pill.open .map-search-go {
+      opacity: 1;
+      width: auto;
+      background: var(--accent);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      margin-right: 3px;
+      border-radius: 999px;
+      white-space: nowrap;
+      pointer-events: auto;
+    }
+    .map-search-pill.open .map-search-go:hover { background: var(--accent-hover); }
+    .map-search-pill.open .map-search-close {
+      opacity: 1;
+      width: 24px;
+      height: 24px;
+      margin-right: 4px;
+      background: transparent;
+      color: var(--text-secondary);
+      border-radius: 50%;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: auto;
+    }
+    .map-search-pill.open .map-search-close:hover { background: rgba(31, 36, 33, 0.08); color: var(--text-primary); }
+
+    /* Search Results Dropdown */
+    .map-search-results {
+      position: fixed;
+      top: max(54px, calc(env(safe-area-inset-top) + 44px));
+      left: 432px;
+      width: min(320px, calc(100vw - 68px));
+      display: flex;
+      flex-direction: column;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(230, 224, 214, 0.95);
+      border-radius: 16px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+      overflow: hidden;
+      max-height: 260px;
+      overflow-y: auto;
+      z-index: 42;
+      opacity: 0;
+      transform: translateY(-6px) scale(0.98);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), left 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    body.desktop-folded .map-search-results { left: 14px; }
+    .map-search-results.open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+    .map-search-item {
+      border: none;
+      background: transparent;
+      text-align: left;
+      padding: 9px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      border-bottom: 1px solid rgba(230, 224, 214, 0.65);
+      transition: background 0.12s;
+    }
+    .map-search-item:last-child { border-bottom: none; }
+    .map-search-item:hover { background: rgba(243, 239, 233, 0.72); }
+    .map-search-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .map-search-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .map-search-rating {
+      font-size: 11px;
+      font-weight: 700;
+      color: #B45309;
+      flex-shrink: 0;
+    }
+    .map-search-addr {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .map-search-status {
+      padding: 10px 13px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      text-align: center;
     }
     .version-badge, .floating-stop-nav {
       transition: left 0.28s cubic-bezier(0.22, 1, 0.36, 1);
@@ -1746,6 +1923,14 @@
         right: 10px;
         justify-content: space-between;
       }
+      .map-search-pill.open {
+        width: min(240px, calc(100vw - 64px));
+      }
+      .map-search-pill input { font-size: 15px; }
+      .map-search-results {
+        left: 10px;
+        width: calc(100vw - 62px);
+      }
 
       .sidebar {
         top: auto;
@@ -2119,7 +2304,7 @@
         etc:       { label: '기타', icon: '📌', bg: '#F3F4F6', fg: '#374151' }
       };
 
-      const APP_VERSION = 'v0.1.19';
+      const APP_VERSION = 'v0.1.20';
       const CHECK_STORAGE_KEY = 'fukuoka_beppu_2027_checks_v2';
       const ENGINE_STORAGE_KEY = 'fukuoka_beppu_2027_engine_v2';
       const SETTINGS_STORAGE_KEY = 'fukuoka_beppu_2027_settings_v1';
@@ -2163,6 +2348,7 @@
       let gMarkers = [];
       let gPolylines = [];
       let gDirectLine = null;
+      let gSearchMarker = null;
       let gMarkerById = new Map();
       let placePhotoCache = new Map();
       let googleReady = false;
@@ -2172,6 +2358,7 @@
       let lMarkersLayer = null;
       let lRoutesLayer = null;
       let lDirectLine = null;
+      let lSearchMarker = null;
       let lMarkerById = new Map();
 
       function escapeHtml(s) {
@@ -2320,11 +2507,23 @@
 
           <div class="map-controls-overlay">
             <div class="map-btn-group">
+              <div class="map-search-pill" id="map-search-box" role="search">
+                <button type="button" class="map-search-trigger" id="btn-map-search" title="장소 검색" aria-label="장소 검색">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                  </svg>
+                </button>
+                <input type="search" id="map-search-input" placeholder="장소·맛집 검색" autocomplete="off" />
+                <button type="button" class="map-search-go" id="btn-run-search">검색</button>
+                <button type="button" class="map-search-close" id="btn-close-search" title="검색 닫기" aria-label="검색 닫기">✕</button>
+              </div>
               <button type="button" class="map-pill-btn" id="btn-fit-bounds">🗺️ 전체</button>
               <button type="button" class="map-pill-btn" id="btn-my-location">📍 내 위치</button>
               <button type="button" class="map-pill-btn" id="btn-open-directions">🧭 길찾기</button>
               <a class="map-pill-btn" href="./template.html" id="btn-open-guidebook">🗓️ 계획표</a>
               <button type="button" class="map-pill-btn" id="btn-clear-route" style="display:none;border-color:var(--accent);color:var(--accent)">✕ 경로</button>
+              <button type="button" class="map-pill-btn" id="btn-clear-search" style="display:none;border-color:var(--success);color:var(--success)">✕ 검색핀</button>
             </div>
             <div class="map-right-stack">
               <button type="button" class="map-pill-btn icon-only" id="btn-map-engine" title="설정">⚙️</button>
@@ -2344,6 +2543,7 @@
               </button>
             </div>
           </div>
+          <div class="map-search-results" id="map-search-results"></div>
 
           <button type="button" class="desktop-sidebar-toggle" id="btn-desktop-toggle" title="일정 창 접기" aria-label="일정 창 접기">‹</button>
           <aside class="sidebar" id="sidebar">
@@ -4702,6 +4902,242 @@
           });
           document.addEventListener('fullscreenchange', syncFullscreenBtn);
           document.addEventListener('webkitfullscreenchange', syncFullscreenBtn);
+        }
+
+        // Google Maps-style Place Search
+        const searchBox = document.getElementById('map-search-box');
+        const searchInput = document.getElementById('map-search-input');
+        const searchResultsEl = document.getElementById('map-search-results');
+        const searchToggleBtn = document.getElementById('btn-map-search');
+        const clearSearchBtn = document.getElementById('btn-clear-search');
+
+        function clearSearchMarker() {
+          if (gSearchMarker) { gSearchMarker.setMap(null); gSearchMarker = null; }
+          if (lSearchMarker && lMap) { lMap.removeLayer(lSearchMarker); lSearchMarker = null; }
+          if (clearSearchBtn) clearSearchBtn.style.display = 'none';
+        }
+
+        function buildSearchPopupEl(place) {
+          const gmapsUrl = place.googleMapsURI || (place.placeId
+            ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.name)}&query_place_id=${encodeURIComponent(place.placeId)}`
+            : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.name)}`);
+          const dirUrl = place.placeId
+            ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(place.name)}&destination_place_id=${encodeURIComponent(place.placeId)}&travelmode=${ui.dirMode || 'transit'}`
+            : `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lng}&travelmode=${ui.dirMode || 'transit'}`;
+
+          const div = document.createElement('div');
+          div.className = 'popup-wrap';
+          div.innerHTML = `
+            <div class="popup-top-row">
+              <div class="popup-meta">
+                <span class="popup-day-pill" style="background:#0F8B6D">🔍 검색 결과</span>
+                ${place.rating ? `<span>★ ${place.rating.toFixed(1)}${place.userRatingCount ? ` (${place.userRatingCount.toLocaleString()})` : ''}</span>` : ''}
+              </div>
+              <button type="button" class="popup-close-x" data-close title="닫기">✕</button>
+            </div>
+            <div class="popup-photo-slot ${place.urls && place.urls.length ? 'loaded' : 'empty'}" data-photo-slot></div>
+            <div class="popup-title">${escapeHtml(place.name)}</div>
+            ${place.address ? `<div class="popup-memo">${escapeHtml(place.address)}</div>` : ''}
+            <div class="popup-actions">
+              <a class="popup-btn" href="${gmapsUrl}" target="_blank" rel="noopener noreferrer">🗺️ 구글맵</a>
+              <a class="popup-btn" href="${dirUrl}" target="_blank" rel="noopener noreferrer">📍 내 위치 길찾기</a>
+              <button type="button" class="popup-btn" data-remove-pin>✕ 핀 지우기</button>
+            </div>
+          `;
+
+          const photoSlot = div.querySelector('[data-photo-slot]');
+          const urls = place.urls || [];
+          if (photoSlot && urls.length) {
+            const track = document.createElement('div');
+            track.className = 'popup-photo-track';
+            urls.forEach((u, i) => {
+              const img = document.createElement('img');
+              img.src = u;
+              img.alt = `${place.name} (${i + 1})`;
+              img.loading = i === 0 ? 'eager' : 'lazy';
+              img.draggable = false;
+              track.appendChild(img);
+            });
+            photoSlot.appendChild(track);
+            if (urls.length > 1) {
+              let curIdx = 0;
+              const counter = document.createElement('span');
+              counter.className = 'popup-photo-counter';
+              counter.textContent = `1 / ${urls.length}`;
+              photoSlot.appendChild(counter);
+              const goTo = (idx) => {
+                curIdx = (idx + urls.length) % urls.length;
+                track.scrollTo({ left: curIdx * track.clientWidth, behavior: 'smooth' });
+                counter.textContent = `${curIdx + 1} / ${urls.length}`;
+              };
+              const prevBtn = document.createElement('button');
+              prevBtn.type = 'button'; prevBtn.className = 'popup-photo-nav prev'; prevBtn.textContent = '‹';
+              prevBtn.addEventListener('click', (e) => { e.stopPropagation(); goTo(curIdx - 1); });
+              const nextBtn = document.createElement('button');
+              nextBtn.type = 'button'; nextBtn.className = 'popup-photo-nav next'; nextBtn.textContent = '›';
+              nextBtn.addEventListener('click', (e) => { e.stopPropagation(); goTo(curIdx + 1); });
+              ['touchstart', 'touchmove', 'touchend', 'pointerdown', 'pointermove', 'mousedown'].forEach(evt => {
+                photoSlot.addEventListener(evt, (e) => e.stopPropagation(), { passive: true });
+              });
+              photoSlot.appendChild(prevBtn);
+              photoSlot.appendChild(nextBtn);
+            }
+          }
+
+          div.querySelector('[data-close]').addEventListener('click', () => {
+            if (gInfoWindow) gInfoWindow.close();
+            if (lMap) lMap.closePopup();
+          });
+          div.querySelector('[data-remove-pin]').addEventListener('click', () => {
+            if (gInfoWindow) gInfoWindow.close();
+            if (lMap) lMap.closePopup();
+            clearSearchMarker();
+          });
+          return div;
+        }
+
+        function showSearchResultOnMap(place) {
+          clearSearchMarker();
+          searchResultsEl.classList.remove('open');
+          const targetZoom = window.innerWidth <= 640 ? 15 : 16;
+
+          if (isGoogleActive()) {
+            gSearchMarker = new google.maps.Marker({
+              position: { lat: place.lat, lng: place.lng },
+              map: gMap,
+              icon: createGooglePinIcon('#0F8B6D', '★', true),
+              zIndex: 1200,
+              title: place.name
+            });
+            gSearchMarker.addListener('click', () => {
+              gInfoWindow.setContent(buildSearchPopupEl(place));
+              gInfoWindow.open({ anchor: gSearchMarker, map: gMap });
+            });
+            gMap.panTo({ lat: place.lat, lng: place.lng });
+            if (gMap.getZoom() < targetZoom) gMap.setZoom(targetZoom);
+            setTimeout(() => {
+              gInfoWindow.setContent(buildSearchPopupEl(place));
+              gInfoWindow.open({ anchor: gSearchMarker, map: gMap });
+            }, 160);
+          } else if (lMap) {
+            const icon = L.divIcon({
+              className: 'custom-pin-wrapper',
+              html: `<div class="custom-pin selected" style="background:#0F8B6D"><span>★</span></div>`,
+              iconSize: [28, 28],
+              iconAnchor: [14, 28],
+              popupAnchor: [0, -26]
+            });
+            lSearchMarker = L.marker([place.lat, place.lng], { icon, zIndexOffset: 1200 })
+              .bindPopup(() => buildSearchPopupEl(place), { closeButton: false })
+              .addTo(lMap);
+            lMap.flyTo([place.lat, place.lng], Math.max(lMap.getZoom(), targetZoom), { duration: 0.4 });
+            setTimeout(() => lSearchMarker && lSearchMarker.openPopup(), 220);
+          }
+          if (clearSearchBtn) clearSearchBtn.style.display = 'inline-flex';
+        }
+
+        async function runMapSearch() {
+          const q = searchInput.value.trim();
+          if (!q) {
+            searchResultsEl.classList.remove('open');
+            return;
+          }
+          searchResultsEl.innerHTML = `<div class="map-search-status">🔍 "${escapeHtml(q)}" 검색 중...</div>`;
+          searchResultsEl.classList.add('open');
+
+          let results = [];
+          try {
+            if (isGoogleActive() && window.google?.maps?.places?.Place?.searchByText) {
+              const bounds = gMap.getBounds();
+              const { places } = await google.maps.places.Place.searchByText({
+                textQuery: q,
+                fields: ['id', 'displayName', 'formattedAddress', 'location', 'photos', 'rating', 'userRatingCount', 'googleMapsURI'],
+                locationBias: bounds || { center: { lat: 33.5902, lng: 130.408 }, radius: 15000 },
+                maxResultCount: 5,
+                language: 'ko'
+              });
+              results = (places || []).filter(p => p.location).map(p => ({
+                placeId: p.id || null,
+                name: p.displayName || q,
+                address: p.formattedAddress || '',
+                lat: typeof p.location.lat === 'function' ? p.location.lat() : p.location.lat,
+                lng: typeof p.location.lng === 'function' ? p.location.lng() : p.location.lng,
+                rating: typeof p.rating === 'number' ? p.rating : null,
+                userRatingCount: typeof p.userRatingCount === 'number' ? p.userRatingCount : null,
+                googleMapsURI: p.googleMapsURI || null,
+                urls: (p.photos && p.photos.length) ? p.photos.slice(0, 10).map(ph => ph.getURI({ maxWidth: 480 })) : []
+              }));
+            } else {
+              const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=5&accept-language=ko&q=${encodeURIComponent(q + ' 일본')}`);
+              const arr = await res.json();
+              results = (arr || []).map(r => ({
+                placeId: null,
+                name: (r.display_name || q).split(',')[0],
+                address: r.display_name || '',
+                lat: parseFloat(r.lat),
+                lng: parseFloat(r.lon),
+                rating: null,
+                userRatingCount: null,
+                googleMapsURI: null,
+                urls: []
+              })).filter(r => !isNaN(r.lat) && !isNaN(r.lng));
+            }
+          } catch (err) {
+            results = [];
+          }
+
+          if (!results.length) {
+            searchResultsEl.innerHTML = `<div class="map-search-status">검색 결과가 없습니다.</div>`;
+            return;
+          }
+
+          searchResultsEl.innerHTML = '';
+          results.forEach(place => {
+            const itemBtn = document.createElement('button');
+            itemBtn.type = 'button';
+            itemBtn.className = 'map-search-item';
+            itemBtn.innerHTML = `
+              <div class="map-search-item-top">
+                <span class="map-search-name">${escapeHtml(place.name)}</span>
+                ${place.rating ? `<span class="map-search-rating">★ ${place.rating.toFixed(1)}</span>` : ''}
+              </div>
+              ${place.address ? `<span class="map-search-addr">${escapeHtml(place.address)}</span>` : ''}
+            `;
+            itemBtn.addEventListener('click', () => showSearchResultOnMap(place));
+            searchResultsEl.appendChild(itemBtn);
+          });
+        }
+
+        if (searchToggleBtn && searchBox) {
+          searchToggleBtn.addEventListener('click', () => {
+            const isOpen = searchBox.classList.contains('open');
+            if (!isOpen) {
+              searchBox.classList.add('open');
+              setTimeout(() => searchInput && searchInput.focus(), 140);
+            } else if (searchInput.value.trim()) {
+              runMapSearch();
+            } else {
+              searchBox.classList.remove('open');
+              searchResultsEl.classList.remove('open');
+            }
+          });
+        }
+        document.getElementById('btn-run-search').addEventListener('click', runMapSearch);
+        searchInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') { e.preventDefault(); runMapSearch(); }
+          if (e.key === 'Escape') { searchBox.classList.remove('open'); searchResultsEl.classList.remove('open'); }
+        });
+        document.getElementById('btn-close-search').addEventListener('click', () => {
+          searchBox.classList.remove('open');
+          searchResultsEl.classList.remove('open');
+          searchInput.value = '';
+        });
+        if (clearSearchBtn) {
+          clearSearchBtn.addEventListener('click', () => {
+            clearSearchMarker();
+            if (gInfoWindow) gInfoWindow.close();
+            if (lMap) lMap.closePopup();
+          });
         }
 
         document.getElementById('btn-open-editor').addEventListener('click', () => {
