@@ -2119,7 +2119,7 @@
         etc:       { label: '기타', icon: '📌', bg: '#F3F4F6', fg: '#374151' }
       };
 
-      const APP_VERSION = 'v0.1.18';
+      const APP_VERSION = 'v0.1.19';
       const CHECK_STORAGE_KEY = 'fukuoka_beppu_2027_checks_v2';
       const ENGINE_STORAGE_KEY = 'fukuoka_beppu_2027_engine_v2';
       const SETTINGS_STORAGE_KEY = 'fukuoka_beppu_2027_settings_v1';
@@ -2332,6 +2332,14 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M21 12a9 9 0 1 1-2.64-6.36" />
                   <polyline points="21 3 21 9 15 9" />
+                </svg>
+              </button>
+              <button type="button" class="map-pill-btn icon-only" id="btn-fullscreen" title="전체화면" aria-label="전체화면">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="15 3 21 3 21 9" />
+                  <polyline points="9 21 3 21 3 15" />
+                  <line x1="21" y1="3" x2="14" y2="10" />
+                  <line x1="3" y1="21" x2="10" y2="14" />
                 </svg>
               </button>
             </div>
@@ -4646,6 +4654,55 @@
         document.getElementById('btn-refresh-trip').addEventListener('click', () => {
           requestEditorAuth(refreshTripFromRemote, 'refresh');
         });
+
+        // Fullscreen toggle button
+        const fsBtn = document.getElementById('btn-fullscreen');
+        const FS_ENTER_SVG = `
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 3 21 3 21 9" />
+            <polyline points="9 21 3 21 3 15" />
+            <line x1="21" y1="3" x2="14" y2="10" />
+            <line x1="3" y1="21" x2="10" y2="14" />
+          </svg>`;
+        const FS_EXIT_SVG = `
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="4 14 10 14 10 20" />
+            <polyline points="20 10 14 10 14 4" />
+            <line x1="14" y1="10" x2="21" y2="3" />
+            <line x1="3" y1="21" x2="10" y2="14" />
+          </svg>`;
+        function syncFullscreenBtn() {
+          if (!fsBtn) return;
+          const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+          fsBtn.innerHTML = isFs ? FS_EXIT_SVG : FS_ENTER_SVG;
+          const lbl = isFs ? '전체화면 종료' : '전체화면';
+          fsBtn.title = lbl;
+          fsBtn.setAttribute('aria-label', lbl);
+          invalidateMapSize();
+        }
+        if (fsBtn) {
+          fsBtn.addEventListener('click', async () => {
+            const docEl = document.documentElement;
+            const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+            try {
+              if (!isFs) {
+                if (docEl.requestFullscreen) await docEl.requestFullscreen();
+                else if (docEl.webkitRequestFullscreen) docEl.webkitRequestFullscreen();
+                else {
+                  showToast('이 브라우저에서는 전체화면을 지원하지 않습니다. (홈 화면에 추가 권장)');
+                  return;
+                }
+              } else {
+                if (document.exitFullscreen) await document.exitFullscreen();
+                else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+              }
+            } catch (err) {
+              showToast('전체화면 전환이 차단되었습니다.');
+            }
+          });
+          document.addEventListener('fullscreenchange', syncFullscreenBtn);
+          document.addEventListener('webkitfullscreenchange', syncFullscreenBtn);
+        }
 
         document.getElementById('btn-open-editor').addEventListener('click', () => {
           document.getElementById('settings-modal').classList.remove('open');
